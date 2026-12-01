@@ -139,7 +139,7 @@ namespace UnityTools.NoiseTextures.Graphs
                 Entry choice = entries.Find(e => e.Path == selected) ?? entries[0];
                 GUILayout.Label(choice.Path.Length > 0 ? choice.Path : "A blank graph with no nodes", EditorStyles.miniLabel);
                 GUILayout.FlexibleSpace();
-                if (GUILayout.Button("Cancel", GUILayout.Width(80))) Close();
+                if (GUILayout.Button("Cancel", GUILayout.Width(80))) CloseFromGUI();
                 if (GUILayout.Button("Create", GUILayout.Width(80))) Create();
             }
         }
@@ -171,9 +171,9 @@ namespace UnityTools.NoiseTextures.Graphs
             if (e.type == EventType.MouseDown && rect.Contains(e.mousePosition))
             {
                 selected = entry.Path;
+                e.Use();
                 if (e.button == 0 && e.clickCount == 2) Create();
                 else if (e.button == 1 && entry.Path.Length > 0) ShowContextMenu(entry);
-                e.Use();
                 Repaint();
             }
         }
@@ -199,21 +199,30 @@ namespace UnityTools.NoiseTextures.Graphs
         {
             Event e = Event.current;
             if (e.type != EventType.KeyDown) return;
-            if (e.keyCode == KeyCode.Escape) { Close(); e.Use(); }
-            else if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { Create(); e.Use(); }
+            if (e.keyCode == KeyCode.Escape) { e.Use(); CloseFromGUI(); }
+            else if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { e.Use(); Create(); }
+        }
+
+        /// <summary>
+        /// Closes the window from OnGUI and doesn't return: closing empties entries, so the rest of OnGUI mustn't run.
+        /// </summary>
+        void CloseFromGUI()
+        {
+            Close();
+            GUIUtility.ExitGUI();
         }
 
         void Create()
         {
             string template = selected;
             EditorPrefs.SetString(LastChoiceKey, template);
-            Close();
             Texture2D icon = template.Length > 0 ? AssetDatabase.GetCachedIcon(template) as Texture2D : null;
             if (icon == null) icon = EditorGUIUtility.IconContent("ScriptableObject Icon").image as Texture2D;
             string name = template.Length > 0 ? $"New {System.IO.Path.GetFileNameWithoutExtension(template)}" : "New Noise Graph";
             // Wait a tick so the Project window has focus back before it starts the rename.
             EditorApplication.delayCall += () => ProjectWindowUtil.StartNameEditingIfProjectWindowExists(default(EntityId),
                 CreateInstance<CreateGraph>(), $"{name}.{NoiseGraph.AssetExtension}", icon, template);
+            CloseFromGUI();
         }
 
         /// <summary>Makes the graph once its name is accepted; resourceFile is the template's path, empty for blank.</summary>

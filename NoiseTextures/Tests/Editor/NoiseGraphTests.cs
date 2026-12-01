@@ -1440,6 +1440,16 @@ namespace UnityTools.NoiseTextures.Tests
                 Assert.IsFalse(NoiseGraphUpgrade.NeedsUpgrade(File.ReadAllText(FileUtil.GetPhysicalPath(template.Path))), $"{template.Path} still uses the old names.");
         }
 
+        [Test]
+        public void TemplateWindow_ClosesFromAKeyWithoutErrors()
+        {
+            NoiseGraphTemplateWindow.Open();
+            NoiseGraphTemplateWindow window = Resources.FindObjectsOfTypeAll<NoiseGraphTemplateWindow>()[0];
+            // An exception in OnGUI is logged, which fails the test.
+            window.SendEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.Escape });
+            Assert.IsTrue(window == null, "Escape closes the window.");
+        }
+
         // ---- 31. The icon ----
 
         [Test]
