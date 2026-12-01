@@ -1,5 +1,5 @@
 # Unity Tools
-[![Unity 6](https://img.shields.io/badge/unity-6-blue.svg)](https://unity.com/releases/editor/archive)
+[![Unity 6000.5+](https://img.shields.io/badge/unity-6000.5%2B-blue.svg)](https://unity.com/releases/editor/archive)
 [![License: MIT](https://img.shields.io/badge/License-MIT-brightgreen.svg)](LICENSE.md)
 
 A collection of gameplay systems, debugging tools and editor tools for Unity, built for teaching game development: ready-made plumbing (pooling, state machines, messaging, a debug menu, playtest feedback) plus level design, art pipeline and lighting helpers.
@@ -49,7 +49,7 @@ A collection of gameplay systems, debugging tools and editor tools for Unity, bu
 - [Assemblies and namespaces](#assemblies-and-namespaces)
 
 ## Requirements
-- **Unity 6**, developed and tested on 6000.5. Some tools use APIs from recent Unity 6 releases, so early 6.0 versions may not compile.
+- **Unity 6000.5 or later** (Unity 6.5), required since 7.1.0: the Noise Graph uses Graph Toolkit. For older Unity 6 versions, use `#7.0.0`.
 - **URP or HDRP.** The lighting tools reference the Scriptable Render Pipeline core package, so the Built-in Render Pipeline isn't supported.
 - Installed automatically: Input System, Cinemachine, TextMeshPro, uGUI, 2D Sprite and the UI Toolkit, UnityWebRequest, Image Conversion, Screen Capture and Audio modules.
 - Installed automatically: Burst, Collections and Mathematics (used by the Noise Graph).
