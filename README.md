@@ -652,6 +652,11 @@ Builds tileable noise textures, flipbooks, variation atlases and 3D volumes from
 - A preview panel in the graph window updates as you edit (Window > Noise Graph Preview opens it as its own window). Bake with **Assets > Bake Noise Graph** (right-click the graph).
 - Images tile as long as every Noise node's Frequency is a whole number, which it always is. Values run from 0 (black) to 1 (white).
 - **Templates:** the built-in ones ship in `NoiseTextures/Templates`. Right-click a graph and choose **Noise Graph > Save As Template** to add your own (copied to `Assets/NoiseGraphTemplates`); any `.noisegraph` with the `NoiseGraphTemplate` label is offered.
+- **Variables and subgraphs** are set up in the graph window's blackboard:
+  - A **Local** variable is a named value. Wire it into several settings, and changing its default changes them all. **Randomize Seeds** skips a Seed with something wired in. Variables only matter while editing and baking: materials and scripts can't change them.
+  - **Input** and **Output** variables make a subgraph, a graph you can use inside others. They become the inputs and outputs of its node, and each use can have different inputs. A number input with nothing wired in uses the value on the node.
+  - A graph with an Output variable counts as a subgraph, so it doesn't need an Output node. Subgraphs can be nested up to 16 deep and can't contain themselves.
+  - The **Layered Noise** template shows both: one Frequency variable shared by two noises, and the `Dimmer` subgraph used twice with different amounts. Graphs made from it use the package's `Dimmer`, so to change it, make your own copy and use that instead.
 - With the **Pipeline** package installed, `unity command noisegraph <name>` lists, describes, edits, renders and bakes graphs from a command line or an agent. See [`NoiseTextures/AGENTS.md`](NoiseTextures/AGENTS.md) for the commands.
 - Graphs made with the standalone noise texture editor (namespace `NoiseTextures`) don't load until upgraded: a warning lists them, and **Tools > UnityTools > Upgrade Noise Graphs** rewrites them to the new names.
 

@@ -89,6 +89,22 @@ unity command noisegraph bake --graph Assets/Textures/Cells.noisegraph --confirm
 - Images are tileable as long as every Noise node's `Frequency` is a whole number, which it always is.
 - Values are 0 (black) to 1 (white). Blend clamps to that range; Math doesn't unless its `Clamp` is on.
 
+## Variables and subgraphs
+
+People add variables in the graph window's blackboard. The `noisegraph` commands can't create variables or add
+subgraph nodes, but `describe` lists the ones a graph uses (`Variable (Local): Frequency`,
+`Subgraph: <path of its graph>`).
+
+- A **Local** variable is a named value that can be wired into several settings, so they change together.
+  `randomize_seeds` skips a Seed with something wired in.
+- **Input** and **Output** variables make a subgraph. They become the ports of its node in other graphs, and each use
+  has its own inputs. A number input with nothing wired in uses the value on the subgraph node.
+- A graph with an Output variable counts as a subgraph, so `validate` doesn't warn that it has no Output node.
+- Subgraphs can be nested up to 16 deep, and one that contains itself is ignored, with a problem reported.
+- For an example, describe the `Layered Noise` template. It shares one `Frequency` variable between two Noise nodes
+  and uses `Templates/Subgraphs/Dimmer.noisegraph` twice with a different `Amount`. A copy of the template still uses
+  the package's `Dimmer`, so don't edit that for one graph: copy it and use the copy.
+
 ## Templates
 
 A template is any `.noisegraph` with the `NoiseGraphTemplate` asset label, wherever it is. The built-in ones are in

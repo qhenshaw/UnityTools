@@ -1,0 +1,12 @@
+fileFormatVersion: 2
+guid: e20792e9d5c4ea44884fd79a3e2b6ee2
+labels:
+- NoiseGraphTemplate
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: 5680cfd88477e944abb9a13311579970, type: 3}

@@ -1077,7 +1077,7 @@ namespace UnityTools.NoiseTextures.Tests
         // ---- Templates ----
 
         static readonly string[] BuiltInTemplates =
-            { "Tileable Noise", "Cells", "Domain Warp", "Smoke Flipbook", "Height And Normal", "Cloud Volume", "Radial Burst", "Splatter" };
+            { "Tileable Noise", "Cells", "Domain Warp", "Smoke Flipbook", "Height And Normal", "Cloud Volume", "Radial Burst", "Splatter", "Layered Noise" };
 
         [Test]
         public void Templates_BuiltInOnesAreFoundAndBakeWithoutErrors()
@@ -1117,6 +1117,35 @@ namespace UnityTools.NoiseTextures.Tests
             // Editing the copy doesn't touch the template.
             NoiseGraphAuthoring.Add<OutputNode>(created);
             Assert.AreEqual(new List<INode>(original.GetNodes()).Count + 1, new List<INode>(created.GetNodes()).Count);
+        }
+
+        [Test]
+        public void Templates_ACopyOfLayeredNoiseStillUsesThePackagesSubgraph()
+        {
+            string template = NoiseGraphTemplates.Find("Layered Noise");
+            NoiseGraph created = NoiseGraphTemplates.Create($"{Folder}/Layered.{NoiseGraph.AssetExtension}", template);
+            Assert.IsNotNull(created);
+
+            int uses = 0;
+            foreach (INode node in created.GetNodes())
+            {
+                if (node is not ISubgraphNode subgraph) continue;
+                uses++;
+                Assert.IsNotNull(subgraph.GetSubgraph(), "The copy's subgraph is found.");
+                Assert.AreEqual($"{NoiseGraphTemplates.BuiltInFolder}/Subgraphs/Dimmer.{NoiseGraph.AssetExtension}", GraphDatabase.GetGraphAssetPath(subgraph.GetSubgraph()));
+            }
+            Assert.AreEqual(2, uses);
+
+            var original = GraphDatabase.LoadGraph<NoiseGraph>(template);
+            float4[] image = Cell(created.FindOutput(), 0);
+            Assert.Less(LargestDifference(Cell(original.FindOutput(), 0), image), 1e-7f, "It bakes the same image.");
+            float darkest = 1f, brightest = 0f;
+            foreach (float4 pixel in image)
+            {
+                darkest = math.min(darkest, pixel.x);
+                brightest = math.max(brightest, pixel.x);
+            }
+            Assert.Greater(brightest - darkest, 0.2f, "The image isn't flat, so the subgraphs passed something on.");
         }
 
         [Test]
