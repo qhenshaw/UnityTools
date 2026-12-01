@@ -63,7 +63,7 @@ https://github.com/qhenshaw/UnityTools.git
 ```
 To lock a project to one version, add the version tag (see the [changelog](CHANGELOG.md) for versions):
 ```
-https://github.com/qhenshaw/UnityTools.git#7.0.0
+https://github.com/qhenshaw/UnityTools.git#7.1.0
 ```
 GameEvents were replaced by the Messaging Service in 5.0.0. For GameEvents, use `#4.5.0`.
 
