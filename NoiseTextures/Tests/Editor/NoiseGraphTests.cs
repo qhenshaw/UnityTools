@@ -162,7 +162,7 @@ namespace UnityTools.NoiseTextures.Tests
         // SmokeFlipbook isn't here: its committed texture and normal map were baked from older settings, so they
         // match neither the graph nor the asset it was converted from.
         [TestCase("LavaFlow/Lava")]
-        [TestCase("Splatter/Spec_SDF")]
+        [TestCase("Splatter/Blob_SDF")]
         [TestCase("Splatter/Splatter_SDF")]
         public void NormalMap_MatchesTheOneBakedInTheProject(string name)
         {
