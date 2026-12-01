@@ -1,0 +1,29 @@
+{
+    "name": "UnityTools.NoiseTextures.Cli",
+    "rootNamespace": "UnityTools.NoiseTextures.Cli",
+    "references": [
+        "UnityTools.NoiseTextures",
+        "Unity.Pipeline.Attributes"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Newtonsoft.Json.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITYTOOLS_PIPELINE"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.pipeline",
+            "expression": "1.0.0",
+            "define": "UNITYTOOLS_PIPELINE"
+        }
+    ],
+    "noEngineReferences": false
+}

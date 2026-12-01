@@ -1,0 +1,1003 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &1
+MonoBehaviour:
+  m_ObjectHideFlags: 61
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 12501, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: Domain Warp
+  m_EditorClassIdentifier: UnityEditor.dll::Unity.GraphToolkit.Editor.Implementation.GraphObjectImp
+  m_GraphModel:
+    rid: 2015642869171749858
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 2015642869171749858
+      type: {class: GraphModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 7091869666040338093
+          m_Value1: 2053004702175377387
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: add6b30de3616b62ebb75e3be6bc7d1c
+        m_Name: 
+        m_GraphNodeModels:
+        - rid: 2015642869171749861
+        - rid: 2015642869171749877
+        - rid: 2015642913463074821
+        - rid: 2015642913463074829
+        - rid: 2015642913463074845
+        m_GraphWireModels:
+        - rid: 2015642913463074860
+        - rid: 2015642913463074861
+        - rid: 2015642913463074862
+        - rid: 2015642913463074863
+        m_GraphStickyNoteModels: []
+        m_GraphPlacematModels: []
+        m_GraphVariableModels: []
+        m_GraphPortalModels: []
+        m_SectionModels:
+        - rid: 2015642869171749859
+        m_LocalSubgraphs: []
+        m_LastKnownBounds:
+          serializedVersion: 2
+          x: -173
+          y: -212
+          width: 1507
+          height: 902
+        m_GraphElementMetaData:
+        - m_Guid:
+            m_Value0: 2492349240920194375
+            m_Value1: 992900198939893977
+          m_HashGuid:
+            serializedVersion: 2
+            Hash: 473d43f96d9a9622d9203a67787dc70d
+          m_Category: 0
+          m_Index: 0
+        - m_Guid:
+            m_Value0: 14486541465695130282
+            m_Value1: 7202864949499820540
+          m_HashGuid:
+            serializedVersion: 2
+            Hash: aa92b9c6b5880ac9fc790c5882b7f563
+          m_Category: 0
+          m_Index: 1
+        - m_Guid:
+            m_Value0: 6698497572947199804
+            m_Value1: 2598414690067481865
+          m_HashGuid:
+            serializedVersion: 2
+            Hash: 3c87556c0dd8f55c0905a1c4646c0f24
+          m_Category: 0
+          m_Index: 2
+        - m_Guid:
+            m_Value0: 9955977407026811225
+            m_Value1: 14440831529160771291
+          m_HashGuid:
+            serializedVersion: 2
+            Hash: 59d1a5e1b3bc2a8adb86e3d4c32368c8
+          m_Category: 0
+          m_Index: 3
+        - m_Guid:
+            m_Value0: 10171410108830266568
+            m_Value1: 13252520072724397534
+          m_HashGuid:
+            serializedVersion: 2
+            Hash: c834a5819a1b288ddebd7891ca68eab7
+          m_Category: 0
+          m_Index: 4
+        - m_Guid:
+            m_Value0: 2608962755628075692
+            m_Value1: 12852971250477979656
+          m_HashGuid:
+            serializedVersion: 2
+            Hash: ac8a6fa9cde5342408580c1d41ed5eb2
+          m_Category: 2
+          m_Index: 0
+        - m_Guid:
+            m_Value0: 13532038235850350476
+            m_Value1: 8903882335772616989
+          m_HashGuid:
+            serializedVersion: 2
+            Hash: 8c1fdd661475cbbb1d299a41cff1907b
+          m_Category: 2
+          m_Index: 1
+        - m_Guid:
+            m_Value0: 891746879337528889
+            m_Value1: 17584162697298514043
+          m_HashGuid:
+            serializedVersion: 2
+            Hash: 39fe79e40f1f600c7b1027edce7e07f4
+          m_Category: 2
+          m_Index: 2
+        - m_Guid:
+            m_Value0: 17120846316338348530
+            m_Value1: 17287376272387515503
+          m_HashGuid:
+            serializedVersion: 2
+            Hash: f20167bb037799ed6fa42c962019e9ef
+          m_Category: 2
+          m_Index: 3
+        m_EntryPoint:
+          rid: 2015642869171749861
+        m_Graph:
+          rid: 2015642869171749860
+    - rid: 2015642869171749859
+      type: {class: SectionModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 7577089551060482891
+          m_Value1: 12683797181090533744
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: 4bbb4832cd3a2769709100a655e605b0
+        m_Version: 2
+        m_Items: []
+        m_Title: 
+    - rid: 2015642869171749860
+      type: {class: NoiseGraph, ns: UnityTools.NoiseTextures.Graphs, asm: UnityTools.NoiseTextures}
+      data: 
+    - rid: 2015642869171749861
+      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 2492349240920194375
+          m_Value1: 992900198939893977
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: 473d43f96d9a9622d9203a67787dc70d
+        m_Version: 2
+        m_Position: {x: -173.15161, y: -201.74901}
+        m_Title: 
+        m_Tooltip: 
+        m_NodePreviewModel:
+          rid: -2
+        m_State: 0
+        m_InputConstantsById:
+          m_KeyList:
+          - __option_Type
+          - __option_Fractal
+          - Coordinates
+          - Frequency
+          - Octaves
+          - Lacunarity
+          - Gain
+          - Seed
+          - Invert
+          - Remap Min
+          - Remap Max
+          - Smooth Range
+          - Evolve
+          - Dissolve
+          m_ValueList:
+          - rid: 2015642869171749862
+          - rid: 2015642869171749863
+          - rid: 2015642869171749864
+          - rid: 2015642869171749865
+          - rid: 2015642869171749866
+          - rid: 2015642869171749867
+          - rid: 2015642869171749868
+          - rid: 2015642869171749869
+          - rid: 2015642869171749870
+          - rid: 2015642869171749871
+          - rid: 2015642869171749872
+          - rid: 2015642869171749873
+          - rid: 2015642869171749874
+          - rid: 2015642869171749875
+        m_InputPortInfos:
+          expandedPortsById:
+            m_KeyList: []
+            m_ValueList: 
+        m_OutputPortInfos:
+          expandedPortsById:
+            m_KeyList: []
+            m_ValueList: 
+        m_Collapsed: 0
+        m_CurrentModeIndex: 0
+        m_ElementColor:
+          m_Color: {r: 0, g: 0, b: 0, a: 0}
+          m_HasUserColor: 0
+        m_Node:
+          rid: 2015642869171749876
+    - rid: 2015642869171749862
+      type: {class: EnumConstant, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value:
+          m_EnumType:
+            m_Identification: UnityTools.NoiseTextures.NoiseType, UnityTools.NoiseTextures,
+              Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_Value: 0
+        m_EnumType:
+          m_Identification: UnityTools.NoiseTextures.NoiseType, UnityTools.NoiseTextures, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+    - rid: 2015642869171749863
+      type: {class: EnumConstant, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value:
+          m_EnumType:
+            m_Identification: UnityTools.NoiseTextures.FractalType, UnityTools.NoiseTextures,
+              Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_Value: 0
+        m_EnumType:
+          m_Identification: UnityTools.NoiseTextures.FractalType, UnityTools.NoiseTextures,
+            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - rid: 2015642869171749864
+      type: {class: 'Constant`1[[UnityTools.NoiseTextures.Graphs.NoiseCoordinates, UnityTools.NoiseTextures]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data: 
+    - rid: 2015642869171749865
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 3
+    - rid: 2015642869171749866
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 4
+    - rid: 2015642869171749867
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 2
+    - rid: 2015642869171749868
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0.5
+    - rid: 2015642869171749869
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 11
+    - rid: 2015642869171749870
+      type: {class: 'Constant`1[[System.Boolean, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 2015642869171749871
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 2015642869171749872
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 1
+    - rid: 2015642869171749873
+      type: {class: 'Constant`1[[System.Boolean, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 2015642869171749874
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 2015642869171749875
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 2015642869171749876
+      type: {class: NoiseNode, ns: UnityTools.NoiseTextures.Graphs, asm: UnityTools.NoiseTextures}
+      data:
+        _keptNames:
+        - option:Type
+        - Frequency
+        - Octaves
+        - Seed
+        - Invert
+        - option:Fractal
+        - Lacunarity
+        - Gain
+        - Remap Min
+        - Remap Max
+        - Dissolve
+        - Smooth Range
+        _keptValues:
+        - 0
+        - 3
+        - 4
+        - 11
+        - 0
+        - 0
+        - 2
+        - 0.5
+        - 0
+        - 1
+        - 0
+        - 0
+    - rid: 2015642869171749877
+      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 14486541465695130282
+          m_Value1: 7202864949499820540
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: aa92b9c6b5880ac9fc790c5882b7f563
+        m_Version: 2
+        m_Position: {x: -155.66154, y: 283.95227}
+        m_Title: 
+        m_Tooltip: 
+        m_NodePreviewModel:
+          rid: -2
+        m_State: 0
+        m_InputConstantsById:
+          m_KeyList:
+          - __option_Type
+          - __option_Fractal
+          - Coordinates
+          - Frequency
+          - Octaves
+          - Lacunarity
+          - Gain
+          - Seed
+          - Invert
+          - Remap Min
+          - Remap Max
+          - Smooth Range
+          - Evolve
+          - Dissolve
+          m_ValueList:
+          - rid: 2015642869171749878
+          - rid: 2015642869171749879
+          - rid: 2015642869171749880
+          - rid: 2015642869171749881
+          - rid: 2015642869171749882
+          - rid: 2015642869171749883
+          - rid: 2015642869171749884
+          - rid: 2015642869171749885
+          - rid: 2015642869171749886
+          - rid: 2015642869171749887
+          - rid: 2015642913463074816
+          - rid: 2015642913463074817
+          - rid: 2015642913463074818
+          - rid: 2015642913463074819
+        m_InputPortInfos:
+          expandedPortsById:
+            m_KeyList: []
+            m_ValueList: 
+        m_OutputPortInfos:
+          expandedPortsById:
+            m_KeyList: []
+            m_ValueList: 
+        m_Collapsed: 0
+        m_CurrentModeIndex: 0
+        m_ElementColor:
+          m_Color: {r: 0, g: 0, b: 0, a: 0}
+          m_HasUserColor: 0
+        m_Node:
+          rid: 2015642913463074820
+    - rid: 2015642869171749878
+      type: {class: EnumConstant, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value:
+          m_EnumType:
+            m_Identification: UnityTools.NoiseTextures.NoiseType, UnityTools.NoiseTextures,
+              Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_Value: 0
+        m_EnumType:
+          m_Identification: UnityTools.NoiseTextures.NoiseType, UnityTools.NoiseTextures, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+    - rid: 2015642869171749879
+      type: {class: EnumConstant, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value:
+          m_EnumType:
+            m_Identification: UnityTools.NoiseTextures.FractalType, UnityTools.NoiseTextures,
+              Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_Value: 0
+        m_EnumType:
+          m_Identification: UnityTools.NoiseTextures.FractalType, UnityTools.NoiseTextures,
+            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - rid: 2015642869171749880
+      type: {class: 'Constant`1[[UnityTools.NoiseTextures.Graphs.NoiseCoordinates, UnityTools.NoiseTextures]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data: 
+    - rid: 2015642869171749881
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 3
+    - rid: 2015642869171749882
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 4
+    - rid: 2015642869171749883
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 2
+    - rid: 2015642869171749884
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0.5
+    - rid: 2015642869171749885
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 27
+    - rid: 2015642869171749886
+      type: {class: 'Constant`1[[System.Boolean, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 2015642869171749887
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 2015642913463074816
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 1
+    - rid: 2015642913463074817
+      type: {class: 'Constant`1[[System.Boolean, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 2015642913463074818
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 2015642913463074819
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 2015642913463074820
+      type: {class: NoiseNode, ns: UnityTools.NoiseTextures.Graphs, asm: UnityTools.NoiseTextures}
+      data:
+        _keptNames:
+        - option:Type
+        - Frequency
+        - Octaves
+        - Seed
+        - Invert
+        - option:Fractal
+        - Lacunarity
+        - Gain
+        - Remap Min
+        - Remap Max
+        - Dissolve
+        - Smooth Range
+        _keptValues:
+        - 0
+        - 3
+        - 4
+        - 27
+        - 0
+        - 0
+        - 2
+        - 0.5
+        - 0
+        - 1
+        - 0
+        - 0
+    - rid: 2015642913463074821
+      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 6698497572947199804
+          m_Value1: 2598414690067481865
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: 3c87556c0dd8f55c0905a1c4646c0f24
+        m_Version: 2
+        m_Position: {x: 320, y: 0}
+        m_Title: 
+        m_Tooltip: 
+        m_NodePreviewModel:
+          rid: -2
+        m_State: 0
+        m_InputConstantsById:
+          m_KeyList:
+          - Coordinates
+          - X
+          - Y
+          - Z
+          - Mask
+          - Strength
+          m_ValueList:
+          - rid: 2015642913463074822
+          - rid: 2015642913463074823
+          - rid: 2015642913463074824
+          - rid: 2015642913463074825
+          - rid: 2015642913463074826
+          - rid: 2015642913463074827
+        m_InputPortInfos:
+          expandedPortsById:
+            m_KeyList: []
+            m_ValueList: 
+        m_OutputPortInfos:
+          expandedPortsById:
+            m_KeyList: []
+            m_ValueList: 
+        m_Collapsed: 0
+        m_CurrentModeIndex: 0
+        m_ElementColor:
+          m_Color: {r: 0, g: 0, b: 0, a: 0}
+          m_HasUserColor: 0
+        m_Node:
+          rid: 2015642913463074828
+    - rid: 2015642913463074822
+      type: {class: 'Constant`1[[UnityTools.NoiseTextures.Graphs.NoiseCoordinates, UnityTools.NoiseTextures]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data: 
+    - rid: 2015642913463074823
+      type: {class: 'Constant`1[[UnityTools.NoiseTextures.Graphs.NoiseField, UnityTools.NoiseTextures]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data: 
+    - rid: 2015642913463074824
+      type: {class: 'Constant`1[[UnityTools.NoiseTextures.Graphs.NoiseField, UnityTools.NoiseTextures]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data: 
+    - rid: 2015642913463074825
+      type: {class: 'Constant`1[[UnityTools.NoiseTextures.Graphs.NoiseField, UnityTools.NoiseTextures]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data: 
+    - rid: 2015642913463074826
+      type: {class: 'Constant`1[[UnityTools.NoiseTextures.Graphs.NoiseField, UnityTools.NoiseTextures]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data: 
+    - rid: 2015642913463074827
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0.15
+    - rid: 2015642913463074828
+      type: {class: WarpNode, ns: UnityTools.NoiseTextures.Graphs, asm: UnityTools.NoiseTextures}
+      data:
+        _keptNames:
+        - Strength
+        _keptValues:
+        - 0.15
+    - rid: 2015642913463074829
+      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 9955977407026811225
+          m_Value1: 14440831529160771291
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: 59d1a5e1b3bc2a8adb86e3d4c32368c8
+        m_Version: 2
+        m_Position: {x: 666.23505, y: -48.97217}
+        m_Title: 
+        m_Tooltip: 
+        m_NodePreviewModel:
+          rid: -2
+        m_State: 0
+        m_InputConstantsById:
+          m_KeyList:
+          - __option_Type
+          - __option_Fractal
+          - Coordinates
+          - Frequency
+          - Octaves
+          - Lacunarity
+          - Gain
+          - Seed
+          - Invert
+          - Remap Min
+          - Remap Max
+          - Smooth Range
+          - Evolve
+          - Dissolve
+          m_ValueList:
+          - rid: 2015642913463074830
+          - rid: 2015642913463074831
+          - rid: 2015642913463074832
+          - rid: 2015642913463074833
+          - rid: 2015642913463074834
+          - rid: 2015642913463074835
+          - rid: 2015642913463074836
+          - rid: 2015642913463074837
+          - rid: 2015642913463074838
+          - rid: 2015642913463074839
+          - rid: 2015642913463074840
+          - rid: 2015642913463074841
+          - rid: 2015642913463074842
+          - rid: 2015642913463074843
+        m_InputPortInfos:
+          expandedPortsById:
+            m_KeyList: []
+            m_ValueList: 
+        m_OutputPortInfos:
+          expandedPortsById:
+            m_KeyList: []
+            m_ValueList: 
+        m_Collapsed: 0
+        m_CurrentModeIndex: 0
+        m_ElementColor:
+          m_Color: {r: 0, g: 0, b: 0, a: 0}
+          m_HasUserColor: 0
+        m_Node:
+          rid: 2015642913463074844
+    - rid: 2015642913463074830
+      type: {class: EnumConstant, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value:
+          m_EnumType:
+            m_Identification: UnityTools.NoiseTextures.NoiseType, UnityTools.NoiseTextures,
+              Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_Value: 0
+        m_EnumType:
+          m_Identification: UnityTools.NoiseTextures.NoiseType, UnityTools.NoiseTextures, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+    - rid: 2015642913463074831
+      type: {class: EnumConstant, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value:
+          m_EnumType:
+            m_Identification: UnityTools.NoiseTextures.FractalType, UnityTools.NoiseTextures,
+              Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_Value: 1
+        m_EnumType:
+          m_Identification: UnityTools.NoiseTextures.FractalType, UnityTools.NoiseTextures,
+            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - rid: 2015642913463074832
+      type: {class: 'Constant`1[[UnityTools.NoiseTextures.Graphs.NoiseCoordinates, UnityTools.NoiseTextures]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data: 
+    - rid: 2015642913463074833
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 4
+    - rid: 2015642913463074834
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 4
+    - rid: 2015642913463074835
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 2
+    - rid: 2015642913463074836
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0.5
+    - rid: 2015642913463074837
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 1
+    - rid: 2015642913463074838
+      type: {class: 'Constant`1[[System.Boolean, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 2015642913463074839
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 2015642913463074840
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 1
+    - rid: 2015642913463074841
+      type: {class: 'Constant`1[[System.Boolean, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 2015642913463074842
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 2015642913463074843
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 2015642913463074844
+      type: {class: NoiseNode, ns: UnityTools.NoiseTextures.Graphs, asm: UnityTools.NoiseTextures}
+      data:
+        _keptNames:
+        - option:Type
+        - Frequency
+        - Octaves
+        - Seed
+        - Invert
+        - option:Fractal
+        - Lacunarity
+        - Gain
+        - Remap Min
+        - Remap Max
+        - Dissolve
+        - Smooth Range
+        _keptValues:
+        - 0
+        - 4
+        - 4
+        - 1
+        - 0
+        - 1
+        - 2
+        - 0.5
+        - 0
+        - 1
+        - 0
+        - 0
+    - rid: 2015642913463074845
+      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 10171410108830266568
+          m_Value1: 13252520072724397534
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: c834a5819a1b288ddebd7891ca68eab7
+        m_Version: 2
+        m_Position: {x: 1099.9204, y: -211.62975}
+        m_Title: 
+        m_Tooltip: 
+        m_NodePreviewModel:
+          rid: -2
+        m_State: 0
+        m_InputConstantsById:
+          m_KeyList:
+          - __option_Channels
+          - __option_Size
+          - __option_Dimension
+          - __option_Layout
+          - __option_File Type
+          - __option_sRGB
+          - __option_Generate Mipmaps
+          - __option_Compressed
+          - __option_Bake Normal Map
+          - __option_Bake Flow Map
+          - In
+          - Suffix
+          - Bit Depth
+          m_ValueList:
+          - rid: 2015642913463074846
+          - rid: 2015642913463074847
+          - rid: 2015642913463074848
+          - rid: 2015642913463074849
+          - rid: 2015642913463074850
+          - rid: 2015642913463074851
+          - rid: 2015642913463074852
+          - rid: 2015642913463074853
+          - rid: 2015642913463074854
+          - rid: 2015642913463074855
+          - rid: 2015642913463074856
+          - rid: 2015642913463074857
+          - rid: 2015642913463074858
+        m_InputPortInfos:
+          expandedPortsById:
+            m_KeyList: []
+            m_ValueList: 
+        m_OutputPortInfos:
+          expandedPortsById:
+            m_KeyList: []
+            m_ValueList: 
+        m_Collapsed: 0
+        m_CurrentModeIndex: 0
+        m_ElementColor:
+          m_Color: {r: 0, g: 0, b: 0, a: 0}
+          m_HasUserColor: 0
+        m_Node:
+          rid: 2015642913463074859
+    - rid: 2015642913463074846
+      type: {class: EnumConstant, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value:
+          m_EnumType:
+            m_Identification: UnityTools.NoiseTextures.ChannelMode, UnityTools.NoiseTextures,
+              Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_Value: 0
+        m_EnumType:
+          m_Identification: UnityTools.NoiseTextures.ChannelMode, UnityTools.NoiseTextures,
+            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - rid: 2015642913463074847
+      type: {class: EnumConstant, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value:
+          m_EnumType:
+            m_Identification: UnityTools.NoiseTextures.TextureSize, UnityTools.NoiseTextures,
+              Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_Value: 256
+        m_EnumType:
+          m_Identification: UnityTools.NoiseTextures.TextureSize, UnityTools.NoiseTextures,
+            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - rid: 2015642913463074848
+      type: {class: EnumConstant, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value:
+          m_EnumType:
+            m_Identification: UnityTools.NoiseTextures.NoiseDimension, UnityTools.NoiseTextures,
+              Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_Value: 0
+        m_EnumType:
+          m_Identification: UnityTools.NoiseTextures.NoiseDimension, UnityTools.NoiseTextures,
+            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - rid: 2015642913463074849
+      type: {class: EnumConstant, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value:
+          m_EnumType:
+            m_Identification: UnityTools.NoiseTextures.TextureLayout, UnityTools.NoiseTextures,
+              Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_Value: 0
+        m_EnumType:
+          m_Identification: UnityTools.NoiseTextures.TextureLayout, UnityTools.NoiseTextures,
+            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - rid: 2015642913463074850
+      type: {class: EnumConstant, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value:
+          m_EnumType:
+            m_Identification: UnityTools.NoiseTextures.OutputFormat, UnityTools.NoiseTextures,
+              Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_Value: 0
+        m_EnumType:
+          m_Identification: UnityTools.NoiseTextures.OutputFormat, UnityTools.NoiseTextures,
+            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - rid: 2015642913463074851
+      type: {class: 'Constant`1[[System.Boolean, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 2015642913463074852
+      type: {class: 'Constant`1[[System.Boolean, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 1
+    - rid: 2015642913463074853
+      type: {class: 'Constant`1[[System.Boolean, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 2015642913463074854
+      type: {class: 'Constant`1[[System.Boolean, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 2015642913463074855
+      type: {class: 'Constant`1[[System.Boolean, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 2015642913463074856
+      type: {class: 'Constant`1[[UnityTools.NoiseTextures.Graphs.NoiseField, UnityTools.NoiseTextures]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data: 
+    - rid: 2015642913463074857
+      type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 
+    - rid: 2015642913463074858
+      type: {class: EnumConstant, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value:
+          m_EnumType:
+            m_Identification: UnityTools.NoiseTextures.PngBitDepth, UnityTools.NoiseTextures,
+              Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+          m_Value: 0
+        m_EnumType:
+          m_Identification: UnityTools.NoiseTextures.PngBitDepth, UnityTools.NoiseTextures,
+            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - rid: 2015642913463074859
+      type: {class: OutputNode, ns: UnityTools.NoiseTextures.Graphs, asm: UnityTools.NoiseTextures}
+      data:
+        _keptNames:
+        - option:Dimension
+        - option:Channels
+        - option:Layout
+        - option:File Type
+        - option:Bake Normal Map
+        - option:Bake Flow Map
+        - option:Size
+        - Suffix
+        - option:sRGB
+        _keptValues:
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 256
+        - 
+        - 0
+    - rid: 2015642913463074860
+      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 2608962755628075692
+          m_Value1: 12852971250477979656
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: ac8a6fa9cde5342408580c1d41ed5eb2
+        m_Version: 2
+        m_FromPortReference:
+          m_NodeModelGuid:
+            m_Value0: 2492349240920194375
+            m_Value1: 992900198939893977
+          m_NodeModelHashGuid:
+            serializedVersion: 2
+            Hash: 473d43f96d9a9622d9203a67787dc70d
+          m_UniqueId: Out
+          m_PortDirection: 2
+          m_PortOrientation: 0
+          m_Title: Out
+        m_ToPortReference:
+          m_NodeModelGuid:
+            m_Value0: 6698497572947199804
+            m_Value1: 2598414690067481865
+          m_NodeModelHashGuid:
+            serializedVersion: 2
+            Hash: 3c87556c0dd8f55c0905a1c4646c0f24
+          m_UniqueId: X
+          m_PortDirection: 1
+          m_PortOrientation: 0
+          m_Title: X
+    - rid: 2015642913463074861
+      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 13532038235850350476
+          m_Value1: 8903882335772616989
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: 8c1fdd661475cbbb1d299a41cff1907b
+        m_Version: 2
+        m_FromPortReference:
+          m_NodeModelGuid:
+            m_Value0: 14486541465695130282
+            m_Value1: 7202864949499820540
+          m_NodeModelHashGuid:
+            serializedVersion: 2
+            Hash: aa92b9c6b5880ac9fc790c5882b7f563
+          m_UniqueId: Out
+          m_PortDirection: 2
+          m_PortOrientation: 0
+          m_Title: Out
+        m_ToPortReference:
+          m_NodeModelGuid:
+            m_Value0: 6698497572947199804
+            m_Value1: 2598414690067481865
+          m_NodeModelHashGuid:
+            serializedVersion: 2
+            Hash: 3c87556c0dd8f55c0905a1c4646c0f24
+          m_UniqueId: Y
+          m_PortDirection: 1
+          m_PortOrientation: 0
+          m_Title: Y
+    - rid: 2015642913463074862
+      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 891746879337528889
+          m_Value1: 17584162697298514043
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: 39fe79e40f1f600c7b1027edce7e07f4
+        m_Version: 2
+        m_FromPortReference:
+          m_NodeModelGuid:
+            m_Value0: 6698497572947199804
+            m_Value1: 2598414690067481865
+          m_NodeModelHashGuid:
+            serializedVersion: 2
+            Hash: 3c87556c0dd8f55c0905a1c4646c0f24
+          m_UniqueId: Out
+          m_PortDirection: 2
+          m_PortOrientation: 0
+          m_Title: Out
+        m_ToPortReference:
+          m_NodeModelGuid:
+            m_Value0: 9955977407026811225
+            m_Value1: 14440831529160771291
+          m_NodeModelHashGuid:
+            serializedVersion: 2
+            Hash: 59d1a5e1b3bc2a8adb86e3d4c32368c8
+          m_UniqueId: Coordinates
+          m_PortDirection: 1
+          m_PortOrientation: 0
+          m_Title: Coordinates
+    - rid: 2015642913463074863
+      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 17120846316338348530
+          m_Value1: 17287376272387515503
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: f20167bb037799ed6fa42c962019e9ef
+        m_Version: 2
+        m_FromPortReference:
+          m_NodeModelGuid:
+            m_Value0: 9955977407026811225
+            m_Value1: 14440831529160771291
+          m_NodeModelHashGuid:
+            serializedVersion: 2
+            Hash: 59d1a5e1b3bc2a8adb86e3d4c32368c8
+          m_UniqueId: Out
+          m_PortDirection: 2
+          m_PortOrientation: 0
+          m_Title: Out
+        m_ToPortReference:
+          m_NodeModelGuid:
+            m_Value0: 10171410108830266568
+            m_Value1: 13252520072724397534
+          m_NodeModelHashGuid:
+            serializedVersion: 2
+            Hash: c834a5819a1b288ddebd7891ca68eab7
+          m_UniqueId: In
+          m_PortDirection: 1
+          m_PortOrientation: 0
+          m_Title: In

@@ -35,6 +35,7 @@ A collection of gameplay systems, debugging tools and editor tools for Unity, bu
   - [Material Creator](#material-creator)
   - [Vertex Painter](#vertex-painter)
   - [Gradient Editor](#gradient-editor)
+  - [Noise Graph](#noise-graph)
 - **Lighting**
   - [Surround with Volume](#surround-with-volume)
   - [Assign Volume to Open Scenes](#assign-volume-to-open-scenes)
@@ -51,7 +52,8 @@ A collection of gameplay systems, debugging tools and editor tools for Unity, bu
 - **Unity 6**, developed and tested on 6000.5. Some tools use APIs from recent Unity 6 releases, so early 6.0 versions may not compile.
 - **URP or HDRP.** The lighting tools reference the Scriptable Render Pipeline core package, so the Built-in Render Pipeline isn't supported.
 - Installed automatically: Input System, Cinemachine, TextMeshPro, uGUI, 2D Sprite and the UI Toolkit, UnityWebRequest, Image Conversion, Screen Capture and Audio modules.
-- Optional: **HDRP** enables the APV Bake Checklist and Assign Volume to Open Scenes. The **Pipeline** package (`com.unity.pipeline`) adds CLI commands for the Debug Menu.
+- Installed automatically: Burst, Collections and Mathematics (used by the Noise Graph).
+- Optional: **HDRP** enables the APV Bake Checklist and Assign Volume to Open Scenes. The **Pipeline** package (`com.unity.pipeline`) adds CLI commands for the Debug Menu and the Noise Graph.
 - No Odin Inspector needed (since 5.0.0).
 
 ## Installation
@@ -640,6 +642,19 @@ Designs gradients and bakes them to textures in the editor. Create one with Crea
 - Settings: Gradient (HDR), Size (default 128 x 4), Flip, Vertical, File Type (PNG, TGA or EXR), sRGB (ignored for EXR), Wrap Mode and Generate Mipmaps.
 - The texture is written next to the asset with the asset's name, replacing any earlier bake, with those import settings applied. The first and last pixels are the gradient's end colours.
 
+## Noise Graph
+Builds tileable noise textures, flipbooks, variation atlases and 3D volumes from a node graph in Unity's Graph Toolkit window. Create one with **Assets > Create > Noise Graph**, start from Blank or a template, and double-click it to edit.
+- **Generators** make images: Noise (Perlin, Value, Worley, Perlin-Worley, Simplex, Warped; FBM, Ridged or Billow fractals), Shape, Shape 3D, Radial Falloff and Constant.
+- **Coordinates** nodes (Warp, Polar Coordinates, Scroll) change where a generator samples from: wire one into a generator's Coordinates input for domain warping, radial streaks or scrolling.
+- **Combine, Adjust and Maths** nodes take images in and send one out: Blend (10 blend modes), Remap, Distance Field, Blur, Math, Invert, Clamp, Normal Map and Flow Map.
+- **Animation** nodes (Curve Over Cycle, Cycle Time, Number Math) give a number setting a different value on each flipbook frame.
+- **Output** bakes a texture next to the graph, named after it: 2D or 3D, a single texture, a flipbook or an atlas, as PNG (8 or 16-bit) or EXR, optionally with a normal map and a flow map. A graph can have several Outputs, each with its own Suffix. **Preview** nodes only show an image.
+- A preview panel in the graph window updates as you edit (Window > Noise Graph Preview opens it as its own window). Bake with **Assets > Bake Noise Graph** (right-click the graph).
+- Images tile as long as every Noise node's Frequency is a whole number, which it always is. Values run from 0 (black) to 1 (white).
+- **Templates:** the built-in ones ship in `NoiseTextures/Templates`. Right-click a graph and choose **Noise Graph > Save As Template** to add your own (copied to `Assets/NoiseGraphTemplates`); any `.noisegraph` with the `NoiseGraphTemplate` label is offered.
+- With the **Pipeline** package installed, `unity command noisegraph <name>` lists, describes, edits, renders and bakes graphs from a command line or an agent. See [`NoiseTextures/AGENTS.md`](NoiseTextures/AGENTS.md) for the commands.
+- Graphs made with the standalone noise texture editor (namespace `NoiseTextures`) don't load until upgraded: a warning lists them, and **Tools > UnityTools > Upgrade Noise Graphs** rewrites them to the new names.
+
 ---
 
 # Lighting
@@ -739,6 +754,7 @@ Every tool's namespace and assembly start with `UnityTools.`. The runtime assemb
 | Scenes, Prefab Spawner, Scene Dropdown | `UnityTools.Scenes` |
 | Projection Scatter, Physics Scatter | `UnityTools.Scatter` |
 | Mesh Importer, Material Creator, Vertex Painter, Gradient Editor | `UnityTools.Art` |
+| Noise Graph (editor only) | `UnityTools.NoiseTextures` |
 | Lighting tools | `UnityTools.Lighting` |
 | Inspector Attributes | `UnityTools.Attributes` |
 | Snap to Floor, Transform Search | `UnityTools.EditorTools` |
