@@ -6,6 +6,7 @@ using Unity.GraphToolkit.Editor;
 using Unity.Pipeline.Commands;
 using UnityEditor;
 using UnityEngine;
+using UnityTools.NoiseTextures.Graphs;
 
 namespace UnityTools.NoiseTextures.Cli
 {

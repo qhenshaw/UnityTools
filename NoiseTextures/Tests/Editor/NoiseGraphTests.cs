@@ -8,6 +8,7 @@ using Unity.GraphToolkit.Editor;
 using Unity.Mathematics;
 using UnityEditor;
 using UnityEngine;
+using UnityTools.NoiseTextures.Graphs;
 
 namespace UnityTools.NoiseTextures.Tests
 {
