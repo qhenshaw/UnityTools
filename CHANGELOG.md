@@ -1,6 +1,12 @@
 # Changelog
 All notable changes to Unity Tools. Versions are git tags: install one with `https://github.com/qhenshaw/UnityTools.git#<version>`.
 
+## Unreleased
+- **Breaking** The package now needs Unity 6.5 (6000.5) or later (`package.json` `unity` is `6000.5`), for Graph Toolkit. Burst, Collections and Mathematics are now dependencies.
+- Added the Noise Graph (`UnityTools.NoiseTextures`, editor only): tileable noise textures, flipbooks, atlases and 3D volumes from a Graph Toolkit node graph (.noisegraph), with a live preview, built-in templates, normal and flow map baking, and `unity command noisegraph` commands when the Pipeline package is installed. Moved from the standalone noise texture editor: its `NoiseTextures` namespace and `NoiseTextureEditor.Editor` assemblies are now `UnityTools.NoiseTextures`, `UnityTools.NoiseTextures.Cli` and `UnityTools.NoiseTextures.Tests`, with the .meta GUIDs kept. Remove the old copy from your project, then use Tools > UnityTools > Upgrade Noise Graphs to update graphs made with it.
+- Documented noise graph variables and subgraphs, and added the Layered Noise template as an example: a variable shared by two noises, and a `Dimmer` subgraph used twice.
+- Noise graphs (.noisegraph) have their own icon. A `ScriptedImporter` now imports them, as a `NoiseGraphAsset` instead of a `DefaultAsset`; GUIDs and asset labels are kept.
+
 ## 7.0.0 - 2026-11-15
 - **Breaking** Every tool now uses a `UnityTools.*` namespace, and every assembly is named after its namespace. Scripts need their `using` lines updated, and your own assembly definitions that reference these assemblies by name need the new names (references by GUID, Unity's default, keep working). Scene, prefab and asset references are unaffected.
 
