@@ -1439,5 +1439,21 @@ namespace UnityTools.NoiseTextures.Tests
             foreach (NoiseGraphTemplates.Template template in builtIn)
                 Assert.IsFalse(NoiseGraphUpgrade.NeedsUpgrade(File.ReadAllText(FileUtil.GetPhysicalPath(template.Path))), $"{template.Path} still uses the old names.");
         }
+
+        // ---- 31. The icon ----
+
+        [Test]
+        public void Graphs_AreImportedWithTheNoiseGraphIcon()
+        {
+            NewGraph("Icon");
+            var paths = new List<string> { $"{Folder}/Icon.{NoiseGraph.AssetExtension}" };
+            foreach (NoiseGraphTemplates.Template template in NoiseGraphTemplates.All()) paths.Add(template.Path);
+            foreach (string path in paths)
+            {
+                Assert.AreEqual(typeof(NoiseGraphImporter), AssetDatabase.GetImporterType(path), path);
+                Assert.IsInstanceOf<NoiseGraphAsset>(AssetDatabase.LoadMainAssetAtPath(path), path);
+                Assert.AreEqual(NoiseGraphAsset.IconPath, AssetDatabase.GetAssetPath(AssetDatabase.GetCachedIcon(path)), path);
+            }
+        }
     }
 }
