@@ -373,13 +373,7 @@ namespace UnityTools.CodeMap.Editor
                     glyph.style.backgroundColor = CodeMapColors.ForKind(type.Kind);
                     row.Add(glyph);
                     row.Add(Text(type.Name, "cm-tree-name"));
-                    int count = _report.IssuesFor(type.Id).Count;
-                    if (count > 0)
-                    {
-                        Label badge = Text(count.ToString(), "cm-count");
-                        badge.style.backgroundColor = CodeMapColors.ForSeverity(_report.WorstSeverity(type.Id));
-                        row.Add(badge);
-                    }
+                    row.Add(CodeGraphView.SeverityBadges(_report, type.Id, "cm-count"));
                     string id = type.Id;
                     row.RegisterCallback<ClickEvent>(_ => Select(id, centre: true, clearIssue: true));
                     row.EnableInClassList("cm-tree-row--selected", id == _selected);

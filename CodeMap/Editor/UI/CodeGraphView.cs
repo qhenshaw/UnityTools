@@ -199,13 +199,14 @@ namespace UnityTools.CodeMap.Editor
             body.Add(subtitle);
             node.Add(body);
 
-            int issueCount = _report.IssuesFor(type.Id).Count;
-            if (issueCount > 0)
+            // One colour-coded count per severity (errors, warnings, info), so a type with a few info notes doesn't
+            // look as bad as one with errors.
+            VisualElement badges = SeverityBadges(_report, type.Id, "cm-node__badge");
+            if (badges.childCount > 0)
             {
-                var badge = new Label(issueCount.ToString()) { name = "badge", pickingMode = PickingMode.Ignore };
-                badge.AddToClassList("cm-node__badge");
-                badge.style.backgroundColor = CodeMapColors.ForSeverity(_report.WorstSeverity(type.Id));
-                node.Add(badge);
+                badges.AddToClassList("cm-node__badges");
+                node.Add(badges);
+                body.style.paddingRight = 6 + badges.childCount * 19;
             }
 
             node.RegisterCallback<PointerDownEvent>(e =>
@@ -223,6 +224,24 @@ namespace UnityTools.CodeMap.Editor
                 e.StopPropagation();
             });
             return node;
+        }
+
+        /// <summary>A row of circles, one per severity that has issues on the type, each showing its count.</summary>
+        internal static VisualElement SeverityBadges(AnalysisReport report, string typeId, string badgeClass)
+        {
+            var row = new VisualElement { pickingMode = PickingMode.Ignore };
+            row.style.flexDirection = FlexDirection.Row;
+            IReadOnlyList<CodeIssue> issues = report.IssuesFor(typeId);
+            foreach (IssueSeverity severity in new[] { IssueSeverity.Error, IssueSeverity.Warning, IssueSeverity.Info })
+            {
+                int count = issues.Count(i => i.Severity == severity);
+                if (count == 0) continue;
+                var badge = new Label(count.ToString()) { pickingMode = PickingMode.Ignore, tooltip = $"{count} {severity.ToString().ToLowerInvariant()}" };
+                badge.AddToClassList(badgeClass);
+                badge.style.backgroundColor = CodeMapColors.ForSeverity(severity);
+                row.Add(badge);
+            }
+            return row;
         }
 
         internal static string KindLabel(TypeKind kind) => kind switch

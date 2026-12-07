@@ -32,7 +32,7 @@ details{margin:0 4px}summary{cursor:pointer;font-weight:700;padding:3px 2px;list
 .row{display:flex;align-items:center;gap:5px;height:21px;padding:0 4px 0 14px;border-radius:3px;cursor:pointer}.row:hover{background:#464646}.row.sel{background:var(--sel)}
 .gl{min-width:22px;font-size:9px;font-weight:700;text-align:center;border-radius:3px;color:#141414;padding:0 2px}
 .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cnt{min-width:16px;height:14px;border-radius:7px;font-size:9px;font-weight:700;text-align:center;color:#141414;padding:0 3px;line-height:14px}
+.cnt{margin-left:2px;min-width:16px;height:14px;border-radius:7px;font-size:9px;font-weight:700;text-align:center;color:#141414;padding:0 3px;line-height:14px}
 .legend{padding:6px;border-top:1px solid var(--line);font-size:10px;color:var(--dim)}.legend div{display:flex;align-items:center;gap:6px;min-height:16px}.legend i{flex:none}.legend i{width:14px;height:3px;display:inline-block}
 .center{display:grid;grid-template-rows:minmax(0,1fr) 210px;min-height:0}
 .view{position:relative;background:var(--canvas);overflow:hidden;cursor:grab}.view.drag{cursor:grabbing}
@@ -210,13 +210,14 @@ const lerp=(a,b,t)=>'#'+[0,2,4].map(i=>Math.round(parseInt(a.substr(i+1,2),16)*(
 const st={sel:null,issue:null,view:'graph',color:'asm',focus:false,search:'',sev:new Set(['Error','Warning','Info']),only:false,z:1,ox:40,oy:40};
 const NW=170,NH=46;let L,vis;
 const inCycle=id=>R.typeCycles.some(c=>c.includes(id));
+const badges=id=>['Error','Warning','Info'].map(s=>({s,n:R.issuesFor(id).filter(i=>i.sev===s).length})).filter(b=>b.n);
 function visible(){if(!st.focus||!st.sel)return M.types.map(t=>t.id);return [...new Set([st.sel,...M.deps(st.sel),...M.dependents(st.sel)])]}
 function summary(){const d=new Set(M.edges.map(e=>e.from+'>'+e.to)).size,n=s=>R.issues.filter(i=>i.sev===s).length;
  $('sum').innerHTML=`<span style="color:var(--dim);margin-right:6px">Sample project (mock data): ${M.types.length} types in ${ASM.length} assemblies, ${d} dependencies, ${R.typeCycles.length} cycles</span>`+
  ['Error','Warning','Info'].map(s=>`<span class="chip" style="background:${SC[s]}">${n(s)} ${s==='Info'?'info':s.toLowerCase()+'s'}</span>`).join('')}
 function tree(){$('tree').innerHTML=ASM.map(a=>{const ts=M.types.filter(t=>t.assembly===a).sort((x,y)=>x.name<y.name?-1:1);
  return `<details open><summary><span class="sw" style="background:${asmC(a)}"></span>${esc(a)} (${ts.length})</summary>`+ts.map(t=>{const n=R.issuesFor(t.id).length;
- return `<div class="row${t.id===st.sel?' sel':''}" data-id="${esc(t.id)}" ${st.search&&!t.name.toLowerCase().includes(st.search)?'hidden':''}><span class="gl" style="background:${KC[t.kind]}">${GL[t.kind]}</span><span class="nm">${esc(t.name)}</span>${n?`<span class="cnt" style="background:${sevC(R.worst(t.id))}">${n}</span>`:''}</div>`}).join('')+'</details>'}).join('')}
+ return `<div class="row${t.id===st.sel?' sel':''}" data-id="${esc(t.id)}" ${st.search&&!t.name.toLowerCase().includes(st.search)?'hidden':''}><span class="gl" style="background:${KC[t.kind]}">${GL[t.kind]}</span><span class="nm">${esc(t.name)}</span>${badges(t.id).map(b=>`<span class="cnt" style="background:${SC[b.s]}">${b.n}</span>`).join('')}</div>`}).join('')+'</details>'}).join('')}
 function nodeColor(t){return st.color==='kind'?KC[t.kind]:st.color==='iss'?sevC(R.worst(t.id)):st.color==='inst'?lerp('#5dbb63','#e5484d',R.met[t.id].inst):asmC(t.assembly)}
 function bez(p0,p1,p2,p3,t){const u=1-t;return {x:u*u*u*p0.x+3*u*u*t*p1.x+3*u*t*t*p2.x+t*t*t*p3.x,y:u*u*u*p0.y+3*u*u*t*p1.y+3*u*t*t*p2.y+t*t*t*p3.y}}
 function graph(relayout){if(relayout){vis=visible();L=layout(M,vis)}
@@ -239,7 +240,7 @@ function graph(relayout){if(relayout){vis=visible();L=layout(M,vis)}
   const sub=t.kind==='Interface'?`interface · ${t.members} members`:`${KL[t.kind]} · ${t.lines} lines`;
   return `<g class="${cls}" data-id="${esc(id)}" transform="translate(${p.x},${p.y})"><title>${esc(t.assembly+'.'+t.name)}</title><rect class="bg" width="${NW}" height="${NH}" rx="5"/><rect width="5" height="${NH-2}" x="1" y="1" rx="2" fill="${nodeColor(t)}"/>`+
    `<text x="13" y="20" fill="#e6e6e6" font-weight="700" font-size="12">${esc(t.name)}</text><text x="13" y="35" fill="#aaa" font-size="10">${esc(sub)}</text>`+
-   (n?`<rect x="${NW-24}" y="5" width="18" height="16" rx="8" fill="${sevC(R.worst(id))}"/><text x="${NW-15}" y="17" text-anchor="middle" font-size="10" font-weight="700" fill="#141414">${n}</text>`:'')+'</g>'}).join('');
+   badges(id).map((b,k,all)=>{const x=NW-6-(all.length-k)*19;return `<rect x="${x}" y="5" width="16" height="16" rx="8" fill="${SC[b.s]}"/><text x="${x+8}" y="17" text-anchor="middle" font-size="10" font-weight="700" fill="#141414">${b.n}</text>`}).join('')+'</g>'}).join('');
  apply()}
 function apply(){$('vp').setAttribute('transform',`translate(${st.ox},${st.oy}) scale(${st.z})`)}
 function frame(){const v=$('view'),W=v.clientWidth,H=v.clientHeight,ps=[...L.pos.values()];if(!ps.length||!W)return;
