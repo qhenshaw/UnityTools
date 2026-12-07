@@ -68,6 +68,8 @@ namespace UnityTools.CodeMap.Tests
             Assert.IsTrue(Node("FxBrokenWeapon").Has(CodeFacts.RefusedBequest));
             Assert.IsTrue(Node("FxSwitcher").Has(CodeFacts.TypeSwitch));
             Assert.IsFalse(Node("FxLogger").Has(CodeFacts.Singleton));
+            Assert.IsTrue(Node("FxMenu").Has(CodeFacts.UnityDiscovered), "a [MenuItem] holder is found by Unity");
+            Assert.IsFalse(Node("FxLogger").Has(CodeFacts.UnityDiscovered));
         }
 
         [Test]

@@ -420,7 +420,7 @@ namespace UnityTools.CodeMap.Editor
         public override string Title => "Unreferenced type";
         public override string Principle => "Dead code";
         public override IssueSeverity Severity => IssueSeverity.Info;
-        public override string Description => "Nothing in code uses this type. MonoBehaviours and ScriptableObjects are skipped since scenes and assets may use them.";
+        public override string Description => "Nothing in code uses this type. Types Unity finds itself (MonoBehaviours, ScriptableObjects, editor windows, drawers, menu items) are skipped.";
 
         public override IEnumerable<CodeIssue> Evaluate(RuleContext c)
         {

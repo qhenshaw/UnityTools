@@ -105,6 +105,7 @@ namespace UnityTools.CodeMap.Editor
                 node.InterfaceMembers = methods.Count(m => !m.IsSpecialName) + SafeProperties(type).Length + SafeEvents(type).Length;
 
             if (HasSingleton(type)) node.Facts |= CodeFacts.Singleton;
+            if (IsUnityDiscovered(type)) node.Facts |= CodeFacts.UnityDiscovered;
             if (SafeFields(type).Any(f => f.IsStatic && !f.IsInitOnly && !f.IsLiteral && !IsCompilerGenerated(f) && !IsSingletonField(type, f)))
                 node.Facts |= CodeFacts.MutableStatics;
             return node;
@@ -129,6 +130,33 @@ namespace UnityTools.CodeMap.Editor
         }
 
         private static bool IsSingletonField(Type type, FieldInfo f) => f.IsStatic && f.FieldType == type;
+
+        /// <summary>
+        /// Derives from an editor type (EditorWindow, Editor, PropertyDrawer, AssetPostprocessor...), or it or one of
+        /// its methods carries an editor attribute ([CustomEditor], [MenuItem], [InitializeOnLoad]...) or
+        /// [RuntimeInitializeOnLoadMethod]: Unity finds these itself.
+        /// </summary>
+        private static bool IsUnityDiscovered(Type type)
+        {
+            try
+            {
+                for (Type b = type.BaseType; b != null; b = b.BaseType)
+                    if (b.Assembly.GetName().Name.StartsWith("UnityEditor", StringComparison.Ordinal)) return true;
+                if (HasUnityAttribute(type.GetCustomAttributesData())) return true;
+                return SafeMethods(type).Any(m => m.IsStatic && HasUnityAttribute(m.GetCustomAttributesData()));
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private static bool HasUnityAttribute(IList<CustomAttributeData> attributes) =>
+            attributes.Any(a =>
+            {
+                Type t = a.AttributeType;
+                return (t.Namespace ?? "").StartsWith("UnityEditor", StringComparison.Ordinal) || t == typeof(RuntimeInitializeOnLoadMethodAttribute);
+            });
 
         // ---------------------------------------------------------------- dependencies
 

@@ -72,6 +72,12 @@ namespace UnityTools.CodeMap.Tests.Fixtures
         }
     }
 
+    public static class FxMenu
+    {
+        [UnityEditor.MenuItem("Tools/Code Map Fixture")]
+        private static void Run() { }
+    }
+
     public class FxFinder : MonoBehaviour
     {
         private void Update()

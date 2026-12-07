@@ -55,6 +55,9 @@ namespace UnityTools.CodeMap.Editor
         TypeSwitch = 1 << 5,
         /// <summary>Has mutable static fields (global state).</summary>
         MutableStatics = 1 << 6,
+        /// <summary>Unity finds it on its own: an EditorWindow, custom Editor or drawer, or a [MenuItem],
+        /// [InitializeOnLoad] or [RuntimeInitializeOnLoadMethod] entry point. No code references are needed.</summary>
+        UnityDiscovered = 1 << 7,
     }
 
     /// <summary>One script type in the code model.</summary>
@@ -80,8 +83,8 @@ namespace UnityTools.CodeMap.Editor
 
         public string FullName => string.IsNullOrEmpty(Namespace) ? Name : Namespace + "." + Name;
         public bool IsAbstraction => Kind == TypeKind.Interface || Kind == TypeKind.AbstractClass;
-        /// <summary>Types Unity can create on its own (scenes, prefabs, assets), so zero code references is fine.</summary>
-        public bool IsUnityEntryPoint => Kind == TypeKind.MonoBehaviour || Kind == TypeKind.ScriptableObject;
+        /// <summary>Types Unity creates or calls on its own (scenes, prefabs, assets, editor windows, menu items), so zero code references is fine.</summary>
+        public bool IsUnityEntryPoint => Kind == TypeKind.MonoBehaviour || Kind == TypeKind.ScriptableObject || Has(CodeFacts.UnityDiscovered);
         public bool Has(CodeFacts fact) => (Facts & fact) != 0;
 
         public override string ToString() => FullName;
