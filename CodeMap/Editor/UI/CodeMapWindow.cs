@@ -57,7 +57,6 @@ namespace UnityTools.CodeMap.Editor
         private VisualElement _viewHost;
         private VisualElement _summary;
         private ScrollView _tree;
-        private VisualElement _legend;
         private ListView _issueList;
         private Label _issuesTitle;
         private ScrollView _inspector;
@@ -93,7 +92,6 @@ namespace UnityTools.CodeMap.Editor
             _viewHost = root.Q("view-host");
             _summary = root.Q("summary");
             _tree = root.Q<ScrollView>("type-tree");
-            _legend = root.Q("legend");
             _issueList = root.Q<ListView>("issue-list");
             _issuesTitle = root.Q<Label>("issues-title");
             _inspector = root.Q<ScrollView>("inspector");
@@ -141,7 +139,6 @@ namespace UnityTools.CodeMap.Editor
                     _colorMode = m;
                     _graph.ColorMode = m;
                     UpdateColorMenuText();
-                    BuildLegend();
                 }, _ => _colorMode == m ? DropdownMenuAction.Status.Checked : DropdownMenuAction.Status.Normal);
             }
             UpdateColorMenuText();
@@ -246,7 +243,6 @@ namespace UnityTools.CodeMap.Editor
             _graph.SetEdgeKinds(_edgeKinds);
             BuildSummary();
             BuildTree();
-            BuildLegend();
             SetView(_view);
             RefreshIssues();
             RefreshInspector();
@@ -335,7 +331,7 @@ namespace UnityTools.CodeMap.Editor
             RefreshInspector();
         }
 
-        // ---------------------------------------------------------------- summary, tree, legend
+        // ---------------------------------------------------------------- summary and tree
 
         private void BuildSummary()
         {
@@ -392,34 +388,6 @@ namespace UnityTools.CodeMap.Editor
                 bool match = _search.Length == 0 || _report.Model.Find(kv.Key).Name.IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0;
                 kv.Value.EnableInClassList("cm-tree-row--hidden", !match);
             }
-        }
-
-        private void BuildLegend()
-        {
-            _legend.Clear();
-            LegendRow(CodeMapColors.Edge, "depends on (arrow points to the dependency)");
-            LegendRow(CodeMapColors.Error, "part of a circular dependency");
-            LegendRow(CodeMapColors.Outgoing, "selected type uses");
-            LegendRow(CodeMapColors.Incoming, "uses the selected type");
-            _legend.Add(Text("Dashed: static access or GetComponent/Find. Hollow arrow: inherits or implements.", "cm-legend-label"));
-            if (_colorMode == NodeColorMode.Instability)
-                _legend.Add(Text("Node colour: green = stable (depended on), red = unstable (depends on others).", "cm-legend-label"));
-            else if (_colorMode == NodeColorMode.Issues)
-                _legend.Add(Text("Node colour: worst issue on the type, green when it has none.", "cm-legend-label"));
-            else if (_colorMode == NodeColorMode.Kind)
-                _legend.Add(Text("Node colour matches the kind glyph in the list above.", "cm-legend-label"));
-        }
-
-        private void LegendRow(Color color, string label)
-        {
-            var row = new VisualElement();
-            row.AddToClassList("cm-legend-row");
-            var swatch = new VisualElement();
-            swatch.AddToClassList("cm-legend-swatch");
-            swatch.style.backgroundColor = color;
-            row.Add(swatch);
-            row.Add(Text(label, "cm-legend-label"));
-            _legend.Add(row);
         }
 
         // ---------------------------------------------------------------- issues

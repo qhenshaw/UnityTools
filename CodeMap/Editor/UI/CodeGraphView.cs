@@ -73,6 +73,9 @@ namespace UnityTools.CodeMap.Editor
             legend.pickingMode = PickingMode.Ignore;
             Add(legend);
 
+            Legend = new GraphLegend();
+            Add(Legend);
+
             RegisterCallback<PointerDownEvent>(OnBackgroundDown);
             RegisterCallback<PointerMoveEvent>(OnPointerMove);
             RegisterCallback<PointerUpEvent>(OnPointerUp);
@@ -93,12 +96,16 @@ namespace UnityTools.CodeMap.Editor
             });
         }
 
+        /// <summary>The key in the top-left corner.</summary>
+        public GraphLegend Legend { get; }
+
         public NodeColorMode ColorMode
         {
             get => _colorMode;
             set
             {
                 _colorMode = value;
+                Legend.SetNodeKey(_colorMode, _report);
                 RefreshNodeStyles();
             }
         }
@@ -116,6 +123,7 @@ namespace UnityTools.CodeMap.Editor
             _report = report;
             _assemblies = report.Model.Assemblies.OrderBy(a => a).ToList();
             _visible = new HashSet<string>(visible);
+            Legend.SetNodeKey(_colorMode, report);
             _positions = GraphLayout.Layout(report.Model, _visible, out _rows);
 
             foreach (VisualElement node in _nodes.Values) node.RemoveFromHierarchy();

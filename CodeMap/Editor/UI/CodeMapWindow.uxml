@@ -19,7 +19,6 @@
         <ui:VisualElement name="sidebar" class="cm-sidebar">
             <ui:Label text="Scripts" class="cm-pane-title" />
             <ui:ScrollView name="type-tree" class="cm-tree" />
-            <ui:VisualElement name="legend" class="cm-legend" />
         </ui:VisualElement>
         <ui:TwoPaneSplitView name="split-right" fixed-pane-index="1" fixed-pane-initial-dimension="310" orientation="Horizontal">
             <ui:TwoPaneSplitView name="split-center" fixed-pane-index="1" fixed-pane-initial-dimension="200" orientation="Vertical">

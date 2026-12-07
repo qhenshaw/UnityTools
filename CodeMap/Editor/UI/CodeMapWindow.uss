@@ -127,29 +127,6 @@
     padding: 0 3px;
 }
 
-.cm-legend {
-    padding: 6px;
-    border-top-width: 1px;
-    border-top-color: rgba(0, 0, 0, 0.2);
-}
-
-.cm-legend-row {
-    flex-direction: row;
-    align-items: center;
-    height: 16px;
-}
-
-.cm-legend-swatch {
-    width: 14px;
-    height: 3px;
-    margin-right: 6px;
-}
-
-.cm-legend-label {
-    font-size: 10px;
-    opacity: 0.8;
-}
-
 /* Graph */
 
 .cm-view-host {
@@ -181,6 +158,91 @@
     top: 45%;
     -unity-text-align: middle-center;
     opacity: 0.6;
+}
+
+/* Legend overlay, top-left of the graph */
+
+.cm-legend {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    max-width: 260px;
+    background-color: rgba(40, 40, 40, 0.92);
+    border-width: 1px;
+    border-color: rgb(28, 28, 28);
+    border-radius: 5px;
+}
+
+.cm-legend__toggle {
+    -unity-font-style: bold;
+    color: rgb(221, 221, 221);
+    padding: 4px 8px;
+}
+
+.cm-legend__toggle:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.cm-legend__body {
+    padding: 0 8px 6px 8px;
+}
+
+.cm-legend__row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 17px;
+}
+
+.cm-legend__label {
+    font-size: 11px;
+    color: rgb(204, 204, 204);
+    white-space: normal;
+    flex-shrink: 1;
+}
+
+.cm-legend__section {
+    font-size: 10px;
+    color: rgb(153, 153, 153);
+    margin-top: 5px;
+    margin-bottom: 1px;
+}
+
+.cm-legend__edge {
+    width: 28px;
+    height: 10px;
+    margin-right: 7px;
+    flex-shrink: 0;
+}
+
+.cm-legend__stripe {
+    width: 5px;
+    height: 12px;
+    border-radius: 2px;
+    margin: 0 18px 0 11px;
+    flex-shrink: 0;
+}
+
+.cm-legend__gradient {
+    width: 80px;
+    height: 8px;
+    margin: 0 6px;
+    flex-shrink: 0;
+}
+
+.cm-legend__cycle {
+    width: 26px;
+    height: 12px;
+    margin-right: 9px;
+    border-width: 1px;
+    border-color: rgb(229, 72, 77);
+    border-radius: 3px;
+    background-color: rgb(69, 69, 69);
+    flex-shrink: 0;
+}
+
+.cm-legend .cm-node__badge {
+    margin-left: 0;
+    margin-right: 2px;
 }
 
 .cm-graph__hint {
