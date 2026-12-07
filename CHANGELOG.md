@@ -1,6 +1,9 @@
 # Changelog
 All notable changes to Unity Tools. Versions are git tags: install one with `https://github.com/qhenshaw/UnityTools.git#<version>`.
 
+## Unreleased
+- Added a preview of the Code Map (`UnityTools.CodeMap.Editor`, editor only), Tools > UnityTools > Code Map: a UI Toolkit window that shows how scripts depend on each other as a graph or a dependency matrix, and flags circular dependencies, layer violations, SOLID violations (god classes, fat interfaces, refused bequests, singleton hubs...) and Unity smells such as Find in Update. It runs on a built-in sample project for now; `CodeMap/Documentation~/CodeMapPreview.html` shows it in a browser.
+
 ## 7.1.0 - 2026-12-01
 - **Breaking** The package now needs Unity 6.5 (6000.5) or later (`package.json` `unity` is `6000.5`), for Graph Toolkit. Burst, Collections and Mathematics are now dependencies.
 - Added the Noise Graph (`UnityTools.NoiseTextures`, editor only): tileable noise textures, flipbooks, atlases and 3D volumes from a Graph Toolkit node graph (.noisegraph), with a live preview, built-in templates, normal and flow map baking, and `unity command noisegraph` commands when the Pipeline package is installed. Moved from the standalone noise texture editor: its `NoiseTextures` namespace and `NoiseTextureEditor.Editor` assemblies are now `UnityTools.NoiseTextures`, `UnityTools.NoiseTextures.Cli` and `UnityTools.NoiseTextures.Tests`, with the .meta GUIDs kept. Remove the old copy from your project, then use Tools > UnityTools > Upgrade Noise Graphs to update graphs made with it.

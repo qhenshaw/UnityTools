@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Code Map preview</title>
+<meta name="claude:search" content="An interactive browser preview of a Unity editor window that maps how C# scripts depend on each other. Click scripts in a dependency graph or matrix to see metrics, circular dependencies and SOLID issues. Styled like the Unity Editor dark skin; similar to NDepend or a code dependency viewer.">
+<style>
+/* VOICE: a tool, shown as the real Unity editor window it previews; calm, dense, exact.
+   IDEA: the page behaves like the Code Map EditorWindow docked in the Unity Editor.
+   PICTURE: the window itself fills the page; the graph is the hero.
+   COLOUR and TYPE: Unity dark skin greys, assembly colours, red/amber/blue severities; system UI font at editor sizes.
+   LAYOUT: toolbar, summary strip, tree | graph+issues | inspector; stacks below 900px. */
+:root{color-scheme:dark;--bg:#383838;--panel:#3c3c3c;--tool:#3c3c3c;--line:#232323;--ink:#d2d2d2;--dim:#9a9a9a;--sel:#2c5d87;--canvas:#2b2b2b;--node:#454545;
+ --err:#e5484d;--warn:#f0b232;--info:#6aa8e0;--ok:#5dbb63;--out:#4c9be8;--in:#e8a24c;--hi:#ffd34e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#191919;color:var(--ink);font:12px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.note{padding:10px 16px;color:#aaa;font-size:13px}.note b{color:#ddd}
+.win{display:flex;flex-direction:column;height:calc(100vh - 44px);min-height:560px;margin:0 8px 8px;border:1px solid #111;border-radius:6px;overflow:hidden;background:var(--bg)}
+.tab{background:#282828;padding:5px 10px;border-bottom:1px solid var(--line);font-size:12px}.tab span{background:var(--bg);padding:5px 12px;border-radius:4px 4px 0 0}
+.bar{display:flex;align-items:center;gap:2px;background:var(--tool);border-bottom:1px solid var(--line);padding:2px 4px;flex-wrap:wrap}
+button,select,input{font:inherit;color:var(--ink)}
+.tb{background:none;border:0;padding:3px 8px;border-radius:3px;cursor:pointer;min-height:24px}.tb:hover{background:#4a4a4a}.tb.on{background:#505050}.tb:focus-visible{outline:2px solid var(--out)}
+select.tb{background:#3c3c3c;appearance:auto}
+.sp{width:10px}.flex{flex:1}
+.search{background:#2a2a2a;border:1px solid #212121;border-radius:10px;padding:3px 9px;width:190px;font-size:12px}
+.sum{display:flex;align-items:center;gap:6px;padding:4px 8px;border-bottom:1px solid var(--line);background:#353535;flex-wrap:wrap}
+.chip{padding:1px 7px;border-radius:8px;font-weight:700;font-size:11px;color:#141414}
+.main{flex:1;display:grid;grid-template-columns:220px minmax(0,1fr) 300px;min-height:0}
+.side,.insp{overflow:auto;border-right:1px solid var(--line)}.insp{border:0;border-left:1px solid var(--line);padding:8px}
+.ttl{font-weight:700;padding:5px 6px}
+details{margin:0 4px}summary{cursor:pointer;font-weight:700;padding:3px 2px;list-style:none;display:flex;align-items:center;gap:5px}summary::before{content:"▸";font-size:9px;color:var(--dim)}details[open]>summary::before{content:"▾"}
+.sw{width:8px;height:8px;border-radius:4px;display:inline-block}
+.row{display:flex;align-items:center;gap:5px;height:21px;padding:0 4px 0 14px;border-radius:3px;cursor:pointer}.row:hover{background:#464646}.row.sel{background:var(--sel)}
+.gl{min-width:22px;font-size:9px;font-weight:700;text-align:center;border-radius:3px;color:#141414;padding:0 2px}
+.nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cnt{min-width:16px;height:14px;border-radius:7px;font-size:9px;font-weight:700;text-align:center;color:#141414;padding:0 3px;line-height:14px}
+.legend{padding:6px;border-top:1px solid var(--line);font-size:10px;color:var(--dim)}.legend div{display:flex;align-items:center;gap:6px;min-height:16px}.legend i{flex:none}.legend i{width:14px;height:3px;display:inline-block}
+.center{display:grid;grid-template-rows:minmax(0,1fr) 210px;min-height:0}
+.view{position:relative;background:var(--canvas);overflow:hidden;cursor:grab}.view.drag{cursor:grabbing}
+.view svg{position:absolute;inset:0;width:100%;height:100%}
+.hint{position:absolute;left:8px;bottom:6px;font-size:10px;color:#777;pointer-events:none}
+.node rect.bg{fill:var(--node);stroke:#1c1c1c}.node{cursor:pointer}.node text{pointer-events:none}
+.node.cyc rect.bg{stroke:var(--err)}.node.sel rect.bg{stroke:var(--out);stroke-width:2;fill:#2c3e52}.node.hl rect.bg{stroke:var(--hi);stroke-width:2}.node.dim{opacity:.28}
+.matrix{position:absolute;inset:0;overflow:auto;cursor:default;padding:4px}
+.matrix table{border-collapse:collapse;font-size:10px}.matrix td,.matrix th{width:24px;height:24px;text-align:center;border:1px solid #333;padding:0}
+.matrix th.rh{width:170px;text-align:left;padding-left:6px;font-weight:400;font-size:11px;border-left-width:3px;cursor:pointer;white-space:nowrap}
+.matrix td{cursor:pointer}.matrix .dg{background:#444}.matrix .u{background:rgba(76,155,232,.35);font-weight:700}.matrix .up{background:rgba(232,162,76,.45)}.matrix .cy{background:rgba(229,72,77,.6)}
+.matrix tr.sel th.rh{background:var(--sel)}.matrix tr.sel td{box-shadow:inset 0 0 0 99px rgba(76,155,232,.12)}
+.issues{border-top:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.ih{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--line);padding-right:6px;flex-wrap:wrap}
+.list{overflow:auto;flex:1}
+.iss{display:flex;align-items:center;gap:6px;height:24px;padding:0 6px;cursor:pointer;white-space:nowrap}.iss:hover{background:#424242}.iss.sel{background:var(--sel)}
+.dot{width:8px;height:8px;border-radius:4px;flex:none}.rid{width:46px;color:var(--dim);font-size:10px;flex:none}
+.pill{padding:0 6px;border-radius:7px;font-size:10px;background:#555;min-width:44px;text-align:center;flex:none}.msg{overflow:hidden;text-overflow:ellipsis}
+label.ck{display:flex;align-items:center;gap:4px;margin-left:8px}
+.h1{font-size:16px;font-weight:700}.sub{color:var(--dim);margin-bottom:4px}.path{font-size:10px;color:#808080}
+.sec{font-weight:700;margin:10px 0 3px;padding-bottom:2px;border-bottom:1px solid #555}
+.btns{display:flex;gap:4px;margin-top:6px}.btn{flex:1;background:#585858;border:1px solid #303030;border-radius:3px;padding:3px;cursor:pointer}.btn:disabled{opacity:.45;cursor:default}
+.met{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.met b{display:block;font-size:15px}.met span{font-size:10px;color:var(--dim)}.met .bad b{color:#f0786e}
+.card{border-left:3px solid;border-radius:3px;padding:4px 6px;margin:3px 0;background:#404040;cursor:pointer}.card b{display:block}.card p{margin:2px 0 0}.card .adv{color:#aaa}
+.loop{color:#f0786e}
+.dep{display:flex;height:19px;align-items:center;padding:0 3px;border-radius:3px;cursor:pointer}.dep:hover{background:#464646}.dep .nm{flex:1}.dep small{color:var(--dim);font-size:10px}.dep.cy .nm{color:#f0786e}
+@media(max-width:900px){.win{height:auto}.main{grid-template-columns:1fr}.side{max-height:220px;border:0;border-bottom:1px solid var(--line)}.center{grid-template-rows:460px 240px}.insp{border:0;border-top:1px solid var(--line)}.search{width:130px}}
+</style></head><body>
+<div class="note"><b>Code Map preview</b>: the Unity window running on its built-in sample project (made-up data). Same rules and layout as the C# code; click anything.</div>
+<div class="win">
+ <div class="tab"><span>Code Map</span></div>
+ <div class="bar">
+  <select class="tb" aria-label="Source"><option>Sample project (mock data)</option><option disabled>This project (compiled assemblies), coming soon</option><option disabled>This project (Roslyn), coming soon</option></select>
+  <button class="tb" id="analyze">Analyze</button><span class="sp"></span>
+  <button class="tb on" id="tGraph">Graph</button><button class="tb" id="tMatrix">Matrix</button><span class="sp"></span>
+  <select class="tb" id="color" aria-label="Colour by"><option value="asm">Color: Assembly</option><option value="kind">Color: Kind</option><option value="iss">Color: Issues</option><option value="inst">Color: Instability</option></select>
+  <button class="tb" id="focus" title="Show only the selected type and its neighbours">Focus</button>
+  <button class="tb" id="frame" title="Frame all (F)">Frame</button>
+  <span class="flex"></span><input class="search" id="search" placeholder="Search" aria-label="Search scripts">
+ </div>
+ <div class="sum" id="sum"></div>
+ <div class="main">
+  <div class="side"><div class="ttl">Scripts</div><div id="tree"></div>
+   <div class="legend"><div><i style="background:#999"></i>depends on (arrow points to dependency)</div><div><i style="background:var(--err)"></i>part of a circular dependency</div><div><i style="background:var(--out)"></i>selected type uses</div><div><i style="background:var(--in)"></i>uses the selected type</div><p style="margin:4px 0 0">Dashed: static access or GetComponent/Find. Hollow arrow: inherits or implements.</p></div></div>
+  <div class="center">
+   <div class="view" id="view"><svg id="svg"><defs></defs><g id="vp"><g id="edges"></g><g id="nodes"></g></g></svg><div class="matrix" id="matrix" hidden></div><div class="hint" id="hint">Drag to pan · scroll to zoom · F to frame · arrows point to dependencies</div></div>
+   <div class="issues"><div class="ih"><span class="ttl" id="ititle">Issues</span>
+     <button class="tb on" data-sev="Error">Errors</button><button class="tb on" data-sev="Warning">Warnings</button><button class="tb on" data-sev="Info">Info</button>
+     <span class="flex"></span><label class="ck"><input type="checkbox" id="only"> Selected type only</label></div>
+    <div class="list" id="list"></div></div>
+  </div>
+  <div class="insp" id="insp"></div>
+ </div>
+</div>
+<script id="data" type="application/json">{"types": [{"id": "GameManager", "name": "GameManager", "assembly": "Game.Core", "kind": "MonoBehaviour", "lines": 1840, "methods": 96, "fields": 41, "lcom": 0.91, "members": 0, "base": null, "facts": ["Singleton", "MutableStatics"], "path": "Assets/Scripts/Core/GameManager.cs"}, {"id": "AudioManager", "name": "AudioManager", "assembly": "Game.Core", "kind": "MonoBehaviour", "lines": 310, "methods": 22, "fields": 12, "lcom": 0.35, "members": 0, "base": null, "facts": ["Singleton"], "path": "Assets/Scripts/Core/AudioManager.cs"}, {"id": "SaveSystem", "name": "SaveSystem", "assembly": "Game.Core", "kind": "StaticClass", "lines": 260, "methods": 14, "fields": 6, "lcom": 0.4, "members": 0, "base": null, "facts": ["MutableStatics"], "path": "Assets/Scripts/Core/SaveSystem.cs"}, {"id": "EventBus", "name": "EventBus", "assembly": "Game.Core", "kind": "StaticClass", "lines": 90, "methods": 6, "fields": 2, "lcom": 0.1, "members": 0, "base": null, "facts": [], "path": "Assets/Scripts/Core/EventBus.cs"}, {"id": "GameSettings", "name": "GameSettings", "assembly": "Game.Core", "kind": "ScriptableObject", "lines": 70, "methods": 2, "fields": 14, "lcom": 0, "members": 0, "base": null, "facts": [], "path": "Assets/Scripts/Core/GameSettings.cs"}, {"id": "IDamageable", "name": "IDamageable", "assembly": "Game.Core", "kind": "Interface", "lines": 12, "methods": 2, "fields": 0, "lcom": 0, "members": 2, "base": null, "facts": [], "path": "Assets/Scripts/Core/IDamageable.cs"}, {"id": "ISaveable", "name": "ISaveable", "assembly": "Game.Core", "kind": "Interface", "lines": 10, "methods": 2, "fields": 0, "lcom": 0, "members": 2, "base": null, "facts": [], "path": "Assets/Scripts/Core/ISaveable.cs"}, {"id": "IAudioService", "name": "IAudioService", "assembly": "Game.Core", "kind": "Interface", "lines": 14, "methods": 4, "fields": 0, "lcom": 0, "members": 4, "base": null, "facts": [], "path": "Assets/Scripts/Core/IAudioService.cs"}, {"id": "LegacyScoreCalculator", "name": "LegacyScoreCalculator", "assembly": "Game.Core", "kind": "Class", "lines": 140, "methods": 9, "fields": 4, "lcom": 0.5, "members": 0, "base": null, "facts": [], "path": "Assets/Scripts/Core/LegacyScoreCalculator.cs"}, {"id": "PlayerController", "name": "PlayerController", "assembly": "Game.Gameplay", "kind": "MonoBehaviour", "lines": 640, "methods": 38, "fields": 22, "lcom": 0.72, "members": 0, "base": null, "facts": [], "path": "Assets/Scripts/Gameplay/PlayerController.cs"}, {"id": "PlayerHealth", "name": "PlayerHealth", "assembly": "Game.Gameplay", "kind": "MonoBehaviour", "lines": 120, "methods": 9, "fields": 5, "lcom": 0.2, "members": 0, "base": null, "facts": [], "path": "Assets/Scripts/Gameplay/PlayerHealth.cs"}, {"id": "IPlayerService", "name": "IPlayerService", "assembly": "Game.Gameplay", "kind": "Interface", "lines": 60, "methods": 14, "fields": 0, "lcom": 0, "members": 14, "base": null, "facts": [], "path": "Assets/Scripts/Gameplay/IPlayerService.cs"}, {"id": "Inventory", "name": "Inventory", "assembly": "Game.Gameplay", "kind": "Class", "lines": 280, "methods": 21, "fields": 8, "lcom": 0.45, "members": 0, "base": null, "facts": [], "path": "Assets/Scripts/Gameplay/Inventory.cs"}, {"id": "Weapon", "name": "Weapon", "assembly": "Game.Gameplay", "kind": "AbstractClass", "lines": 150, "methods": 11, "fields": 7, "lcom": 0.3, "members": 0, "base": null, "facts": [], "path": "Assets/Scripts/Gameplay/Weapon.cs"}, {"id": "Pistol", "name": "Pistol", "assembly": "Game.Gameplay", "kind": "MonoBehaviour", "lines": 60, "methods": 4, "fields": 2, "lcom": 0, "members": 0, "base": "Weapon", "facts": [], "path": "Assets/Scripts/Gameplay/Pistol.cs"}, {"id": "Shotgun", "name": "Shotgun", "assembly": "Game.Gameplay", "kind": "MonoBehaviour", "lines": 85, "methods": 5, "fields": 3, "lcom": 0, "members": 0, "base": "Weapon", "facts": ["RefusedBequest"], "path": "Assets/Scripts/Gameplay/Shotgun.cs"}, {"id": "DamageDealer", "name": "DamageDealer", "assembly": "Game.Gameplay", "kind": "MonoBehaviour", "lines": 130, "methods": 7, "fields": 4, "lcom": 0.3, "members": 0, "base": null, "facts": ["TypeSwitch"], "path": "Assets/Scripts/Gameplay/DamageDealer.cs"}, {"id": "EnemyAI", "name": "EnemyAI", "assembly": "Game.Gameplay", "kind": "MonoBehaviour", "lines": 420, "methods": 26, "fields": 15, "lcom": 0.55, "members": 0, "base": null, "facts": ["FindInUpdate"], "path": "Assets/Scripts/Gameplay/EnemyAI.cs"}, {"id": "EnemySpawner", "name": "EnemySpawner", "assembly": "Game.Gameplay", "kind": "MonoBehaviour", "lines": 180, "methods": 10, "fields": 9, "lcom": 0.3, "members": 0, "base": null, "facts": [], "path": "Assets/Scripts/Gameplay/EnemySpawner.cs"}, {"id": "Pickup", "name": "Pickup", "assembly": "Game.Gameplay", "kind": "MonoBehaviour", "lines": 70, "methods": 4, "fields": 3, "lcom": 0, "members": 0, "base": null, "facts": ["StringMessaging"], "path": "Assets/Scripts/Gameplay/Pickup.cs"}, {"id": "LevelLoader", "name": "LevelLoader", "assembly": "Game.Gameplay", "kind": "MonoBehaviour", "lines": 150, "methods": 9, "fields": 5, "lcom": 0.25, "members": 0, "base": null, "facts": [], "path": "Assets/Scripts/Gameplay/LevelLoader.cs"}, {"id": "UIManager", "name": "UIManager", "assembly": "Game.UI", "kind": "MonoBehaviour", "lines": 520, "methods": 34, "fields": 27, "lcom": 0.68, "members": 0, "base": null, "facts": ["Singleton"], "path": "Assets/Scripts/UI/UIManager.cs"}, {"id": "HUD", "name": "HUD", "assembly": "Game.UI", "kind": "MonoBehaviour", "lines": 210, "methods": 12, "fields": 10, "lcom": 0.3, "members": 0, "base": null, "facts": ["GetComponentInUpdate"], "path": "Assets/Scripts/UI/HUD.cs"}, {"id": "InventoryPanel", "name": "InventoryPanel", "assembly": "Game.UI", "kind": "MonoBehaviour", "lines": 240, "methods": 15, "fields": 11, "lcom": 0.4, "members": 0, "base": null, "facts": [], "path": "Assets/Scripts/UI/InventoryPanel.cs"}, {"id": "PauseMenu", "name": "PauseMenu", "assembly": "Game.UI", "kind": "MonoBehaviour", "lines": 110, "methods": 8, "fields": 5, "lcom": 0.2, "members": 0, "base": null, "facts": [], "path": "Assets/Scripts/UI/PauseMenu.cs"}, {"id": "DialogueBox", "name": "DialogueBox", "assembly": "Game.UI", "kind": "MonoBehaviour", "lines": 160, "methods": 10, "fields": 6, "lcom": 0.25, "members": 0, "base": null, "facts": [], "path": "Assets/Scripts/UI/DialogueBox.cs"}], "edges": [{"from": "AudioManager", "to": "IAudioService", "kind": "Implements", "count": 1}, {"from": "PlayerController", "to": "IPlayerService", "kind": "Implements", "count": 1}, {"from": "PlayerHealth", "to": "IDamageable", "kind": "Implements", "count": 1}, {"from": "EnemyAI", "to": "IDamageable", "kind": "Implements", "count": 1}, {"from": "Pistol", "to": "Weapon", "kind": "Inherits", "count": 1}, {"from": "Shotgun", "to": "Weapon", "kind": "Inherits", "count": 1}, {"from": "GameManager", "to": "PlayerController", "kind": "SerializedField", "count": 1}, {"from": "GameManager", "to": "UIManager", "kind": "StaticAccess", "count": 14}, {"from": "GameManager", "to": "EnemySpawner", "kind": "SerializedField", "count": 1}, {"from": "GameManager", "to": "LevelLoader", "kind": "Field", "count": 1}, {"from": "GameManager", "to": "SaveSystem", "kind": "Uses", "count": 6}, {"from": "GameManager", "to": "AudioManager", "kind": "StaticAccess", "count": 9}, {"from": "GameManager", "to": "GameSettings", "kind": "SerializedField", "count": 1}, {"from": "GameManager", "to": "EventBus", "kind": "Uses", "count": 4}, {"from": "GameManager", "to": "Inventory", "kind": "Uses", "count": 3}, {"from": "GameManager", "to": "ISaveable", "kind": "Uses", "count": 1}, {"from": "UIManager", "to": "PlayerController", "kind": "ComponentLookup", "count": 3}, {"from": "UIManager", "to": "HUD", "kind": "SerializedField", "count": 1}, {"from": "UIManager", "to": "InventoryPanel", "kind": "SerializedField", "count": 1}, {"from": "UIManager", "to": "PauseMenu", "kind": "SerializedField", "count": 1}, {"from": "UIManager", "to": "DialogueBox", "kind": "SerializedField", "count": 1}, {"from": "UIManager", "to": "GameManager", "kind": "StaticAccess", "count": 5}, {"from": "PlayerController", "to": "GameManager", "kind": "StaticAccess", "count": 11}, {"from": "PlayerController", "to": "Inventory", "kind": "Field", "count": 1}, {"from": "PlayerController", "to": "PlayerHealth", "kind": "ComponentLookup", "count": 1}, {"from": "PlayerController", "to": "Weapon", "kind": "SerializedField", "count": 1}, {"from": "PlayerController", "to": "AudioManager", "kind": "StaticAccess", "count": 6}, {"from": "PlayerController", "to": "UIManager", "kind": "StaticAccess", "count": 4}, {"from": "Inventory", "to": "InventoryPanel", "kind": "Uses", "count": 2}, {"from": "InventoryPanel", "to": "Inventory", "kind": "Field", "count": 5}, {"from": "PlayerHealth", "to": "GameManager", "kind": "StaticAccess", "count": 2}, {"from": "PlayerHealth", "to": "HUD", "kind": "Uses", "count": 1}, {"from": "PlayerHealth", "to": "AudioManager", "kind": "StaticAccess", "count": 1}, {"from": "Weapon", "to": "IDamageable", "kind": "Uses", "count": 1}, {"from": "Weapon", "to": "AudioManager", "kind": "StaticAccess", "count": 2}, {"from": "DamageDealer", "to": "PlayerHealth", "kind": "Uses", "count": 1}, {"from": "DamageDealer", "to": "EnemyAI", "kind": "Uses", "count": 1}, {"from": "EnemyAI", "to": "PlayerController", "kind": "ComponentLookup", "count": 2}, {"from": "EnemyAI", "to": "GameManager", "kind": "StaticAccess", "count": 3}, {"from": "EnemyAI", "to": "AudioManager", "kind": "StaticAccess", "count": 1}, {"from": "EnemySpawner", "to": "EnemyAI", "kind": "SerializedField", "count": 1}, {"from": "EnemySpawner", "to": "GameSettings", "kind": "SerializedField", "count": 1}, {"from": "Pickup", "to": "Inventory", "kind": "Uses", "count": 1}, {"from": "Pickup", "to": "AudioManager", "kind": "StaticAccess", "count": 1}, {"from": "LevelLoader", "to": "SaveSystem", "kind": "Uses", "count": 2}, {"from": "LevelLoader", "to": "EventBus", "kind": "Uses", "count": 1}, {"from": "SaveSystem", "to": "ISaveable", "kind": "Uses", "count": 1}, {"from": "HUD", "to": "PlayerHealth", "kind": "ComponentLookup", "count": 1}, {"from": "PauseMenu", "to": "GameManager", "kind": "StaticAccess", "count": 2}, {"from": "PauseMenu", "to": "AudioManager", "kind": "StaticAccess", "count": 1}, {"from": "DialogueBox", "to": "EventBus", "kind": "Uses", "count": 1}, {"from": "DialogueBox", "to": "PlayerController", "kind": "Uses", "count": 1}, {"from": "DialogueBox", "to": "GameManager", "kind": "StaticAccess", "count": 1}]}
+</script>
+<script>
+// Port of CodeMap/Editor/Analysis (C#) so the preview shows the same numbers as the Unity window.
+function buildModel(data){
+  const byId=new Map(data.types.map(t=>[t.id,t]));
+  const out=new Map(),inc=new Map();
+  for(const e of data.edges){
+    if(!byId.has(e.from)||!byId.has(e.to)||e.from===e.to)continue;
+    (out.get(e.from)||out.set(e.from,[]).get(e.from)).push(e);
+    (inc.get(e.to)||inc.set(e.to,[]).get(e.to)).push(e);
+  }
+  const uniq=a=>[...new Set(a)];
+  return {types:data.types,edges:data.edges,find:id=>byId.get(id),
+    outgoing:id=>out.get(id)||[],incoming:id=>inc.get(id)||[],
+    deps:id=>uniq((out.get(id)||[]).map(e=>e.to)),dependents:id=>uniq((inc.get(id)||[]).map(e=>e.from)),
+    assemblies:uniq(data.types.map(t=>t.assembly))};
+}
+function findCycles(nodes,succ){
+  let i=0;const idx=new Map(),low=new Map(),on=new Set(),st=[],res=[];
+  const visit=n=>{idx.set(n,i);low.set(n,i++);st.push(n);on.add(n);
+    for(const c of succ(n)){if(!idx.has(c)){visit(c);low.set(n,Math.min(low.get(n),low.get(c)))}else if(on.has(c))low.set(n,Math.min(low.get(n),idx.get(c)))}
+    if(low.get(n)===idx.get(n)){const comp=[];let m;do{m=st.pop();on.delete(m);comp.push(m)}while(m!==n);if(comp.length>1)res.push(comp.sort())}};
+  for(const n of nodes)if(!idx.has(n))visit(n);
+  return res.sort((a,b)=>b.length-a.length);
+}
+function shortestLoop(start,succ){
+  const parent=new Map(),q=[];
+  for(const n of succ(start)){if(n===start||parent.has(n))continue;parent.set(n,start);q.push(n)}
+  while(q.length){const node=q.shift();
+    for(const n of succ(node)){
+      if(n===start){const p=[start];for(let x=node;x!==start;x=parent.get(x))p.push(x);p.push(start);return p.reverse()}
+      if(parent.has(n))continue;parent.set(n,node);q.push(n)}}
+  return null;
+}
+const isAbs=t=>t.kind==='Interface'||t.kind==='AbstractClass';
+const isEntry=t=>t.kind==='MonoBehaviour'||t.kind==='ScriptableObject';
+const has=(t,f)=>t.facts.includes(f);
+const S={GodClassLines:500,GodClassMethods:40,GodClassFields:25,LowCohesionLcom:.8,LowCohesionMinMethods:10,HighCouplingCe:8,HubSingletonCa:5,FatInterfaceMembers:8,DeepInheritance:4,
+  LayerRules:[['Game.Core','Game.Gameplay'],['Game.Core','Game.UI'],['Game.Gameplay','Game.UI']]};
+function asmDeps(M,a){return [...new Set(M.types.filter(t=>t.assembly===a).flatMap(t=>M.deps(t.id)).map(id=>M.find(id).assembly).filter(x=>x!==a))]}
+const RULES=[
+ ['CM001','Circular dependency','Cycle','Error',(c,I)=>{for(const cyc of c.typeCycles){const mem=new Set(cyc),inC=id=>c.M.deps(id).filter(x=>mem.has(x));
+   const score=id=>inC(id).length+c.M.dependents(id).filter(x=>mem.has(x)).length;
+   const hub=[...cyc].sort((a,b)=>score(b)-score(a))[0];const loop=shortestLoop(hub,inC).join(' → ');
+   const msg=cyc.length<=3?`${cyc.length} types depend on each other: ${loop}`:`${cyc.length} types are tangled in one cycle around ${hub} (e.g. ${loop})`;
+   I(msg,'Break the loop at its weakest edge: have the lower-level type raise an event (C# event, UnityEvent or a message) or depend on an interface that the higher-level type implements, instead of calling it directly. Select a type to see the shortest loop through it.',[hub,...cyc.filter(x=>x!==hub)],cyc.flatMap(f=>inC(f).map(t=>[f,t])))}}],
+ ['CM002','Assembly cycle','Cycle','Error',(c,I)=>{for(const cyc of c.asmCycles){const mem=new Set(cyc);
+   const cross=c.M.edges.filter(e=>{const a=c.M.find(e.from),b=c.M.find(e.to);return a&&b&&a.assembly!==b.assembly&&mem.has(a.assembly)&&mem.has(b.assembly)});
+   I(`Assemblies ${cyc.join(' and ')} reference each other (${cross.length} dependencies cross between them)`,'Pick the direction you want (usually UI → Gameplay → Core) and move or invert the dependencies that go the other way.',[...new Set(cross.flatMap(e=>[e.from,e.to]))],cross.map(e=>[e.from,e.to]))}}],
+ ['CM003','Layer violation','Architecture','Error',(c,I)=>{for(const [rf,rt] of S.LayerRules)for(const e of c.M.edges){const f=c.M.find(e.from),t=c.M.find(e.to);if(!f||!t||f.assembly!==rf||t.assembly!==rt)continue;
+   I(`${f.name} (${f.assembly}) depends on ${t.name} (${t.assembly}); the rule says ${rf} must not use ${rt}`,`Move the shared part down into ${rf}, or define an interface in ${rf} that ${t.name} implements.`,[f.id,t.id],[[f.id,t.id]])}}],
+ ['CM010','God class','SRP','Warning',(c,I)=>{for(const t of c.M.types){const r=[];if(t.lines>S.GodClassLines)r.push(`${t.lines} lines`);if(t.methods>S.GodClassMethods)r.push(`${t.methods} methods`);if(t.fields>S.GodClassFields)r.push(`${t.fields} fields`);
+   if(r.length<2)continue;I(`${t.name} is too big: ${r.join(', ')}, ${c.met[t.id].ce} dependencies`,'Group its methods by the fields they use; each group is a responsibility that can become its own class or component.',[t.id])}}],
+ ['CM011','Low cohesion','SRP','Warning',(c,I)=>{for(const t of c.M.types){if(t.methods<S.LowCohesionMinMethods||t.lcom<S.LowCohesionLcom)continue;I(`${t.name} has low cohesion (LCOM ${t.lcom.toFixed(2)} over ${t.methods} methods)`,'Split it along the groups of methods that touch the same fields.',[t.id])}}],
+ ['CM012','High coupling','Coupling','Warning',(c,I)=>{for(const t of c.M.types){const ce=c.met[t.id].ce;if(ce<=S.HighCouplingCe)continue;I(`${t.name} depends on ${ce} types (limit ${S.HighCouplingCe})`,'Introduce a facade or events so it talks to fewer collaborators, or split it.',[t.id])}}],
+ ['CM013','Singleton hub','DIP','Warning',(c,I)=>{for(const t of c.M.types){if(!has(t,'Singleton'))continue;const u=[...new Set(c.M.incoming(t.id).filter(e=>e.kind==='StaticAccess').map(e=>e.from))];if(u.length<S.HubSingletonCa)continue;
+   I(`${t.name}.Instance is used by ${u.length} types`,'Pass it in (serialized reference, constructor or a service locator such as UnityTools.Services) behind an interface, so users can be tested without it.',[t.id,...u],u.map(x=>[x,t.id]))}}],
+ ['CM014','Depends on a concrete class','DIP','Info',(c,I)=>{const used=new Set(c.M.edges.filter(e=>e.kind!=='Implements'&&e.kind!=='Inherits').map(e=>e.to).filter(id=>c.M.find(id)?.kind==='Interface'));
+   for(const t of c.M.types){const d=c.M.deps(t.id),con=[];for(const dep of new Set(c.M.outgoing(t.id).filter(e=>e.kind==='Uses'||e.kind==='Field').map(e=>e.to))){const x=c.M.find(dep);if(isAbs(x))continue;
+   const ab=c.M.outgoing(dep).filter(e=>e.kind==='Implements'&&used.has(e.to)).map(e=>e.to)[0];if(!ab||d.includes(ab))continue;con.push([dep,ab])}
+   if(!con.length)continue;I(`${t.name} calls concrete classes it could reach through an interface: ${con.map(([a,b])=>`${a} (as ${b})`).join(', ')}`,`Depend on the interface so ${t.name} works with any implementation and can be tested with a fake.`,[t.id,...con.map(x=>x[0])],con.map(x=>[t.id,x[0]]))}}],
+ ['CM015','Fat interface','ISP','Warning',(c,I)=>{for(const t of c.M.types){if(t.kind!=='Interface'||t.members<=S.FatInterfaceMembers)continue;I(`${t.name} has ${t.members} members (limit ${S.FatInterfaceMembers})`,'Split it into small role interfaces (e.g. IHealth, IInventoryOwner) that callers can ask for one at a time.',[t.id])}}],
+ ['CM016','Refused bequest','LSP','Warning',(c,I)=>{for(const t of c.M.types.filter(t=>has(t,'RefusedBequest')))I(`${t.name} throws NotImplementedException from a member of ${t.base}`,`Code holding a ${t.base} will crash with this subclass. Move the member to a narrower base class or interface.`,[t.id],t.base?[[t.id,t.base]]:[])}],
+ ['CM017','Switch on type','OCP','Info',(c,I)=>{for(const t of c.M.types.filter(t=>has(t,'TypeSwitch')))I(`${t.name} branches on concrete types`,'Move the varying behaviour into a virtual method or interface on those types (polymorphism), so new types need no edits here.',[t.id])}],
+ ['CM018','Deep inheritance','Design','Info',(c,I)=>{for(const t of c.M.types){const d=c.met[t.id].depth;if(d<S.DeepInheritance)continue;I(`${t.name} is ${d} levels below its root base class`,'Replace some levels with components or composition.',[t.id])}}],
+ ['CM020','Lookup in Update','Unity','Warning',(c,I)=>{for(const t of c.M.types){const f=has(t,'FindInUpdate'),g=has(t,'GetComponentInUpdate');if(!f&&!g)continue;
+   const tg=[...new Set(c.M.outgoing(t.id).filter(e=>e.kind==='ComponentLookup').map(e=>e.to))];const w=f&&g?'Find and GetComponent':f?'FindObjectOfType':'GetComponent';
+   I(`${t.name} calls ${w} every frame${tg.length?' for '+tg.join(', '):''}`,'Cache the reference in Awake, or better, expose a [SerializeField] so the dependency is visible and assigned in the Inspector.',[t.id,...tg],tg.map(x=>[t.id,x]))}}],
+ ['CM021','String-based call','Unity','Info',(c,I)=>{for(const t of c.M.types.filter(t=>has(t,'StringMessaging')))I(`${t.name} calls methods by name (SendMessage/Invoke)`,"Use an interface (TryGetComponent<IPickupReceiver>), a C# event or a UnityEvent so renames don't silently break it.",[t.id])}],
+ ['CM022','Unreferenced type','Dead code','Info',(c,I)=>{for(const t of c.M.types){if(isEntry(t)||c.met[t.id].ca>0)continue;I(`No code references ${t.name}`,'Delete it if it is left over, or mark it with [UsedImplicitly] if reflection uses it.',[t.id])}}],
+];
+const SEV={Info:0,Warning:1,Error:2};
+function analyze(data,disabled=new Set()){
+  const M=buildModel(data),met={};
+  for(const t of M.types){const d=M.deps(t.id),ca=M.dependents(t.id).length,ce=d.length;let depth=0,b=M.find(t.base),seen=new Set();while(b&&!seen.has(b.id)){seen.add(b.id);depth++;b=M.find(b.base)}
+    met[t.id]={ca,ce,inst:ca+ce?ce/(ca+ce):0,depth,concrete:d.filter(x=>{const k=M.find(x);return !isAbs(k)&&k.kind!=='Enum'&&k.kind!=='Struct'}).length}}
+  const typeCycles=findCycles(M.types.map(t=>t.id),M.deps),asmCycles=findCycles(M.assemblies,a=>asmDeps(M,a));
+  const c={M,met,typeCycles,asmCycles},issues=[];
+  for(const [id,title,pr,sev,fn] of RULES){if(disabled.has(id))continue;fn(c,(message,advice,types,edges=[])=>issues.push({id,title,pr,sev,message,advice,types,edges}))}
+  issues.sort((a,b)=>SEV[b.sev]-SEV[a.sev]||(a.id<b.id?-1:a.id>b.id?1:0));
+  const cyc=new Set();for(const cy of typeCycles){const m=new Set(cy);for(const a of cy)for(const b of M.deps(a))if(m.has(b))cyc.add(a+'>'+b)}
+  const byType=new Map();for(const i of issues)for(const t of new Set(i.types))(byType.get(t)||byType.set(t,[]).get(t)).push(i);
+  return {...c,issues,isCycle:(a,b)=>cyc.has(a+'>'+b),issuesFor:id=>byType.get(id)||[],
+    worst:id=>{const l=byType.get(id);return l?l.reduce((w,i)=>SEV[i.sev]>SEV[w]?i.sev:w,'Info'):null}};
+}
+function layout(M,nodes){
+  const set=new Set(nodes),succ=new Map([...set].map(n=>[n,M.deps(n).filter(x=>set.has(x))]));
+  const acyc=new Map([...set].map(n=>[n,[]])),state=new Map();
+  const starts=[...set].sort((a,b)=>M.dependents(a).filter(x=>set.has(x)).length-M.dependents(b).filter(x=>set.has(x)).length||(a<b?-1:1));
+  for(const s of starts){if(state.has(s))continue;const st=[[s,0]];state.set(s,1);
+    while(st.length){const [n,ci]=st.pop(),ch=succ.get(n);
+      if(ci<ch.length){st.push([n,ci+1]);const nx=ch[ci];if(state.has(nx)){if(state.get(nx)===2)acyc.get(n).push(nx)}else{acyc.get(n).push(nx);state.set(nx,1);st.push([nx,0])}}
+      else state.set(n,2)}}
+  const h=new Map();const H=n=>{if(h.has(n))return h.get(n);h.set(n,0);const a=acyc.get(n);const v=a.length?Math.max(...a.map(H))+1:0;h.set(n,v);return v};
+  for(const n of set)H(n);const maxH=Math.max(0,...h.values()),rows=new Map([...set].map(n=>[n,maxH-h.get(n)]));
+  let layers=Array.from({length:maxH+1},()=>[]);
+  for(const n of [...set].sort((a,b)=>{const x=M.find(a).assembly,y=M.find(b).assembly;return x<y?-1:x>y?1:a<b?-1:1}))layers[rows.get(n)].push(n);
+  const pred=new Map([...set].map(n=>[n,[]]));for(const [k,v] of succ)for(const t of v)pred.get(t).push(k);
+  for(let sw=0;sw<4;sw++){const down=sw%2===0;
+    for(let i=down?1:layers.length-2;down?i<layers.length:i>=0;i+=down?1:-1){const ref=layers[down?i-1:i+1],pos=new Map(ref.map((n,k)=>[n,k])),cur=new Map(layers[i].map((n,k)=>[n,k]));
+      const key=n=>{const l=(down?pred.get(n):succ.get(n)).filter(x=>pos.has(x)).map(x=>pos.get(x));return l.length?l.reduce((a,b)=>a+b,0)/l.length:cur.get(n)};
+      layers[i]=layers[i].map(n=>[n,key(n)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0])}}
+  const W=170,G=26,R=64,NH=46,widest=Math.max(0,...layers.map(l=>l.length)),pos=new Map();
+  layers.forEach((l,r)=>{const off=(widest-l.length)*(W+G)/2;l.forEach((n,k)=>pos.set(n,{x:off+k*(W+G),y:r*(NH+R)}))});
+  return {pos,rows};
+}
+if(typeof module!=='undefined')module.exports={analyze,layout,shortestLoop,findCycles,buildModel};
+
+{
+const data=JSON.parse(document.getElementById('data').textContent);
+const R=analyze(data),M=R.M,$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ASM=[...M.assemblies].sort(),PAL=['#4c9be8','#5dbb63','#b07ce8','#e8a24c','#3fbfb5','#e86fa8'];
+const SC={Error:'#e5484d',Warning:'#f0b232',Info:'#6aa8e0'};
+const KC={Interface:'#3fbfb5',AbstractClass:'#7fc6e8',MonoBehaviour:'#4c9be8',ScriptableObject:'#b07ce8',StaticClass:'#e8a24c',Struct:'#a0a0a0',Enum:'#a0a0a0',Class:'#5dbb63'};
+const GL={Interface:'I',AbstractClass:'A',StaticClass:'S',Struct:'St',Enum:'E',MonoBehaviour:'MB',ScriptableObject:'SO',Class:'C'};
+const KL={MonoBehaviour:'MonoBehaviour',ScriptableObject:'ScriptableObject',AbstractClass:'abstract class',StaticClass:'static class',Interface:'interface',Struct:'struct',Enum:'enum',Class:'class'};
+const asmC=a=>PAL[ASM.indexOf(a)%PAL.length],sevC=s=>s?SC[s]:'#5dbb63';
+const lerp=(a,b,t)=>'#'+[0,2,4].map(i=>Math.round(parseInt(a.substr(i+1,2),16)*(1-t)+parseInt(b.substr(i+1,2),16)*t).toString(16).padStart(2,'0')).join('');
+const st={sel:null,issue:null,view:'graph',color:'asm',focus:false,search:'',sev:new Set(['Error','Warning','Info']),only:false,z:1,ox:40,oy:40};
+const NW=170,NH=46;let L,vis;
+const inCycle=id=>R.typeCycles.some(c=>c.includes(id));
+function visible(){if(!st.focus||!st.sel)return M.types.map(t=>t.id);return [...new Set([st.sel,...M.deps(st.sel),...M.dependents(st.sel)])]}
+function summary(){const d=new Set(M.edges.map(e=>e.from+'>'+e.to)).size,n=s=>R.issues.filter(i=>i.sev===s).length;
+ $('sum').innerHTML=`<span style="color:var(--dim);margin-right:6px">Sample project (mock data): ${M.types.length} types in ${ASM.length} assemblies, ${d} dependencies, ${R.typeCycles.length} cycles</span>`+
+ ['Error','Warning','Info'].map(s=>`<span class="chip" style="background:${SC[s]}">${n(s)} ${s==='Info'?'info':s.toLowerCase()+'s'}</span>`).join('')}
+function tree(){$('tree').innerHTML=ASM.map(a=>{const ts=M.types.filter(t=>t.assembly===a).sort((x,y)=>x.name<y.name?-1:1);
+ return `<details open><summary><span class="sw" style="background:${asmC(a)}"></span>${esc(a)} (${ts.length})</summary>`+ts.map(t=>{const n=R.issuesFor(t.id).length;
+ return `<div class="row${t.id===st.sel?' sel':''}" data-id="${esc(t.id)}" ${st.search&&!t.name.toLowerCase().includes(st.search)?'hidden':''}><span class="gl" style="background:${KC[t.kind]}">${GL[t.kind]}</span><span class="nm">${esc(t.name)}</span>${n?`<span class="cnt" style="background:${sevC(R.worst(t.id))}">${n}</span>`:''}</div>`}).join('')+'</details>'}).join('')}
+function nodeColor(t){return st.color==='kind'?KC[t.kind]:st.color==='iss'?sevC(R.worst(t.id)):st.color==='inst'?lerp('#5dbb63','#e5484d',R.met[t.id].inst):asmC(t.assembly)}
+function bez(p0,p1,p2,p3,t){const u=1-t;return {x:u*u*u*p0.x+3*u*u*t*p1.x+3*u*t*t*p2.x+t*t*t*p3.x,y:u*u*u*p0.y+3*u*u*t*p1.y+3*u*t*t*p2.y+t*t*t*p3.y}}
+function graph(relayout){if(relayout){vis=visible();L=layout(M,vis)}
+ const rel=st.sel?new Set([st.sel,...M.deps(st.sel),...M.dependents(st.sel)]):null,hiT=st.issue?new Set(st.issue.types):null,hiE=st.issue?new Set(st.issue.edges.map(e=>e[0]+'>'+e[1])):null,vs=new Set(vis);
+ const groups=new Map();for(const e of M.edges){if(!vs.has(e.from)||!vs.has(e.to)||e.from===e.to)continue;const k=e.from+'>'+e.to,g=groups.get(k);
+  const order=['Inherits','Implements','Field','SerializedField','Uses','StaticAccess','ComponentLookup'];if(!g||order.indexOf(e.kind)<order.indexOf(g.kind))groups.set(k,{from:e.from,to:e.to,kind:e.kind})}
+ const es=[...groups.values()].map(e=>{const cy=R.isCycle(e.from,e.to);let c,w,o;
+  if(hiE){[c,w,o]=hiE.has(e.from+'>'+e.to)?['#ffd34e',2.5,3]:['rgba(153,153,153,.1)',1,0]}
+  else if(st.sel){[c,w,o]=e.from===st.sel?[cy?'#e5484d':'#4c9be8',2,2]:e.to===st.sel?[cy?'#e5484d':'#e8a24c',2,2]:['rgba(153,153,153,.1)',1,0]}
+  else [c,w,o]=cy?['rgba(229,72,77,.75)',1.5,1]:['rgba(153,153,153,.45)',1,0];return {...e,c,w,o}}).sort((a,b)=>a.o-b.o);
+ $('edges').innerHTML=es.map(e=>{const a=L.pos.get(e.from),b=L.pos.get(e.to),up=L.rows.get(e.to)<=L.rows.get(e.from);let s,t,c1,c2;
+  if(!up){s={x:a.x+NW/2,y:a.y+NH};t={x:b.x+NW/2,y:b.y};const bd=Math.max(30,(t.y-s.y)/2);c1={x:s.x,y:s.y+bd};c2={x:t.x,y:t.y-bd}}
+  else{const r=b.x>=a.x,bu=60+Math.abs(a.y-b.y)*.2;s={x:a.x+(r?NW:0),y:a.y+NH*.65};t={x:b.x+(r?0:NW),y:b.y+NH*.35};c1={x:s.x+(r?bu:-bu),y:s.y};c2={x:t.x+(r?-bu:bu),y:t.y}}
+  const dash=e.kind==='ComponentLookup'||e.kind==='StaticAccess',hollow=e.kind==='Inherits'||e.kind==='Implements';
+  let dx=t.x-c2.x,dy=t.y-c2.y,l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const nx=-dy,ny=dx,sz=6+e.w,b1={x:t.x-dx*sz*1.4+nx*sz*.7,y:t.y-dy*sz*1.4+ny*sz*.7},b2={x:t.x-dx*sz*1.4-nx*sz*.7,y:t.y-dy*sz*1.4-ny*sz*.7};
+  return `<path d="M${s.x},${s.y}C${c1.x},${c1.y} ${c2.x},${c2.y} ${t.x},${t.y}" fill="none" stroke="${e.c}" stroke-width="${e.w}" stroke-linecap="round"${dash?' stroke-dasharray="5 5"':''}/>`+
+   `<path d="M${t.x},${t.y}L${b1.x},${b1.y}L${b2.x},${b2.y}Z" fill="${hollow?'#2b2b2b':e.c}" stroke="${e.c}" stroke-width="${hollow?1.5:0}"/>`}).join('');
+ $('nodes').innerHTML=vis.map(id=>{const t=M.find(id),p=L.pos.get(id),n=R.issuesFor(id).length,match=!st.search||t.name.toLowerCase().includes(st.search);
+  const dim=!match||(hiT?!hiT.has(id):rel&&!rel.has(id));const cls=['node',inCycle(id)?'cyc':'',id===st.sel?'sel':'',hiT&&hiT.has(id)?'hl':'',dim?'dim':''].join(' ');
+  const sub=t.kind==='Interface'?`interface · ${t.members} members`:`${KL[t.kind]} · ${t.lines} lines`;
+  return `<g class="${cls}" data-id="${esc(id)}" transform="translate(${p.x},${p.y})"><title>${esc(t.assembly+'.'+t.name)}</title><rect class="bg" width="${NW}" height="${NH}" rx="5"/><rect width="5" height="${NH-2}" x="1" y="1" rx="2" fill="${nodeColor(t)}"/>`+
+   `<text x="13" y="20" fill="#e6e6e6" font-weight="700" font-size="12">${esc(t.name)}</text><text x="13" y="35" fill="#aaa" font-size="10">${esc(sub)}</text>`+
+   (n?`<rect x="${NW-24}" y="5" width="18" height="16" rx="8" fill="${sevC(R.worst(id))}"/><text x="${NW-15}" y="17" text-anchor="middle" font-size="10" font-weight="700" fill="#141414">${n}</text>`:'')+'</g>'}).join('');
+ apply()}
+function apply(){$('vp').setAttribute('transform',`translate(${st.ox},${st.oy}) scale(${st.z})`)}
+function frame(){const v=$('view'),W=v.clientWidth,H=v.clientHeight,ps=[...L.pos.values()];if(!ps.length||!W)return;
+ const x0=Math.min(...ps.map(p=>p.x)),y0=Math.min(...ps.map(p=>p.y)),x1=Math.max(...ps.map(p=>p.x))+NW,y1=Math.max(...ps.map(p=>p.y))+NH;
+ st.z=Math.min(1.25,Math.max(.6,Math.min((W-80)/(x1-x0),(H-80)/(y1-y0))));st.ox=(W-(x1-x0)*st.z)/2-x0*st.z;st.oy=Math.max(40,(H-(y1-y0)*st.z)/2)-y0*st.z;apply()}
+function centre(id){const p=L&&L.pos.get(id),v=$('view');if(!p)return;st.ox=v.clientWidth/2-(p.x+NW/2)*st.z;st.oy=v.clientHeight/2-(p.y+NH/2)*st.z;apply()}
+function matrix(){const ids=visible(),lay=layout(M,ids),order=ids.sort((a,b)=>lay.rows.get(a)-lay.rows.get(b)||lay.pos.get(a).x-lay.pos.get(b).x),ix=new Map(order.map((id,i)=>[id,i]));
+ let h=`<table><tr><th class="rh" style="border-left-color:transparent;color:#888;text-align:right;padding-right:6px" title="Row uses column. Marks below the diagonal point up the layers.">uses →</th>`+order.map((id,i)=>`<th title="${esc(id)}" style="border-bottom:3px solid ${asmC(M.find(id).assembly)}">${i+1}</th>`).join('')+'</tr>';
+ order.forEach((r,ri)=>{const by=new Map();for(const e of M.outgoing(r))if(ix.has(e.to))(by.get(e.to)||by.set(e.to,[]).get(e.to)).push(e);
+  h+=`<tr data-id="${esc(r)}" class="${r===st.sel?'sel':''}"><th class="rh" data-id="${esc(r)}" style="border-left-color:${asmC(M.find(r).assembly)}">${String(ri+1).padStart(2,' ')}&nbsp; ${esc(r)}</th>`+
+  order.map((c,ci)=>{if(ri===ci)return '<td class="dg"></td>';const es=by.get(c);if(!es)return `<td data-id="${esc(r)}"></td>`;
+   return `<td data-id="${esc(r)}" class="u${ci<ri?' up':''}${R.isCycle(r,c)?' cy':''}" title="${esc(r+' → '+c+'\n'+es.map(e=>e.kind+' ×'+e.count).join('\n'))}">${es.reduce((s,e)=>s+e.count,0)}</td>`}).join('')+'</tr>'});
+ $('matrix').innerHTML=h+'</table>'}
+function issues(){const list=R.issues.filter(i=>st.sev.has(i.sev)&&(!st.only||!st.sel||i.types.includes(st.sel)));$('ititle').textContent=`Issues (${list.length})`;
+ $('list').innerHTML=list.map(i=>`<div class="iss${i===st.issue?' sel':''}" data-i="${R.issues.indexOf(i)}" title="${esc(i.title+': '+i.message+'\n\n'+i.advice)}"><span class="dot" style="background:${SC[i.sev]}"></span><span class="rid">${i.id}</span><span class="pill">${esc(i.pr)}</span><span class="msg">${esc(i.message)}</span></div>`).join('')}
+function inspector(){const t=M.find(st.sel),I=$('insp');
+ if(!t){const top=(f,lbl)=>[...M.types].sort((a,b)=>f(b)-f(a)).slice(0,5).map(x=>`<div class="dep" data-id="${esc(x.id)}"><span class="nm">${esc(x.name)}</span><small>${lbl(f(x))}</small></div>`).join('');
+  I.innerHTML=`<div class="h1">Project overview</div><p class="sub">Select a script in the list, graph or matrix to see its metrics, issues and dependencies.</p><div class="sec">Assembly dependencies</div>`+
+  ASM.map(a=>{const d=[...new Set(M.types.filter(t=>t.assembly===a).flatMap(t=>M.deps(t.id)).map(x=>M.find(x).assembly).filter(x=>x!==a))].sort();return `<div class="${R.asmCycles.some(c=>c.includes(a))?'loop':''}">${esc(a)} → ${d.length?esc(d.join(', ')):'nothing'}</div>`}).join('')+
+  `<div class="sec">Most issues</div>${top(x=>R.issuesFor(x.id).length,n=>n+' issues')}<div class="sec">Most dependencies (Ce)</div>${top(x=>R.met[x.id].ce,n=>'uses '+n)}<div class="sec">Most depended on (Ca)</div>${top(x=>R.met[x.id].ca,n=>'used by '+n)}`;return}
+ const m=R.met[t.id],loop=inCycle(t.id)?shortestLoop(t.id,M.deps):null,is=R.issuesFor(t.id);
+ const mt=(v,l,bad)=>`<div class="${bad?'bad':''}"><b>${v}</b><span>${l}</span></div>`;
+ const deps=(title,edges,other)=>{const g=new Map();for(const e of edges)(g.get(other(e))||g.set(other(e),[]).get(other(e))).push(e);const ks=[...g.keys()].sort();
+  return `<div class="sec">${title} (${ks.length})</div>`+ks.map(k=>{const es=g.get(k);return `<div class="dep${R.isCycle(es[0].from,es[0].to)?' cy':''}" data-id="${esc(k)}"><span class="nm">${esc(k)}</span><small>${es.map(e=>e.kind.replace(/([a-z])([A-Z])/g,'$1 $2')+(e.count>1?' ×'+e.count:'')).join(', ')}</small></div>`}).join('')};
+ I.innerHTML=`<div class="h1">${esc(t.name)}</div><div class="sub">${KL[t.kind]} · ${esc(t.assembly)}</div><div class="path">${esc(t.path)}</div>
+ <div class="btns"><button class="btn" disabled title="The sample project's scripts don't exist">Open Script</button><button class="btn" id="ifocus">${st.focus?'Show All':'Focus'}</button></div>
+ <div class="sec">Metrics</div><div class="met">${mt(t.lines,'lines',t.lines>500)}${mt(t.methods,'methods',t.methods>40)}${mt(t.fields,'fields',t.fields>25)}${mt(m.ce,'uses (Ce)',m.ce>8)}${mt(m.ca,'used by (Ca)')}${mt(m.inst.toFixed(2),'instability')}${mt(t.lcom.toFixed(2),'LCOM',t.lcom>=.8&&t.methods>=10)}${mt(m.depth,'inheritance depth',m.depth>=4)}${mt(m.concrete+'/'+m.ce,'concrete deps')}</div>`+
+ (loop?`<div class="sec">Shortest loop through this type</div><div class="loop">${esc(loop.join(' → '))}</div>`:'')+
+ `<div class="sec">Issues (${is.length})</div>`+(is.length?is.map(i=>`<div class="card" data-i="${R.issues.indexOf(i)}" style="border-color:${SC[i.sev]}"><b>${esc(i.title)} · ${esc(i.pr)} · ${i.id}</b><p>${esc(i.message)}</p><p class="adv">${esc(i.advice)}</p></div>`).join(''):'<p class="sub">No issues.</p>')+
+ deps('Uses',M.outgoing(t.id),e=>e.to)+deps('Used by',M.incoming(t.id),e=>e.from)}
+function render(relayout){if(st.view==='graph')graph(relayout);else matrix();issues();inspector();tree()}
+function select(id,{centreOn=false,keepIssue=false}={}){st.sel=id;if(!keepIssue)st.issue=null;render(st.focus);if(st.focus&&st.view==='graph')frame();else if(centreOn&&id&&st.view==='graph')centre(id)}
+function setView(v){st.view=v;$('tGraph').classList.toggle('on',v==='graph');$('tMatrix').classList.toggle('on',v==='matrix');$('svg').style.display=v==='graph'?'':'none';$('hint').hidden=v!=='graph';$('matrix').hidden=v!=='matrix';render(true);if(v==='graph')frame()}
+// events
+const view=$('view');let drag=null;
+view.addEventListener('pointerdown',e=>{if(st.view!=='graph')return;const n=e.target.closest('.node');view.setPointerCapture(e.pointerId);
+ if(n){const id=n.dataset.id;drag={id,x:e.clientX,y:e.clientY,p:{...L.pos.get(id)},moved:false};if(id!==st.sel)select(id)}else drag={pan:true,x:e.clientX,y:e.clientY,ox:st.ox,oy:st.oy,moved:false};view.classList.add('drag')});
+view.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(dx*dx+dy*dy>9)drag.moved=true;
+ if(drag.pan){st.ox=drag.ox+dx;st.oy=drag.oy+dy;apply()}else if(drag.moved){L.pos.set(drag.id,{x:drag.p.x+dx/st.z,y:drag.p.y+dy/st.z});graph(false)}});
+view.addEventListener('pointerup',()=>{if(drag&&drag.pan&&!drag.moved)select(null);drag=null;view.classList.remove('drag')});
+view.addEventListener('wheel',e=>{if(st.view!=='graph')return;e.preventDefault();const r=view.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,nz=Math.min(2.5,Math.max(.2,st.z*(e.deltaY>0?.9:1.1)));
+ st.ox=mx-(mx-st.ox)*nz/st.z;st.oy=my-(my-st.oy)*nz/st.z;st.z=nz;apply()},{passive:false});
+$('matrix').addEventListener('click',e=>{const c=e.target.closest('[data-id]');if(c)select(c.dataset.id)});
+$('tree').addEventListener('click',e=>{const r=e.target.closest('.row');if(r)select(r.dataset.id,{centreOn:true})});
+$('insp').addEventListener('click',e=>{if(e.target.id==='ifocus'){$('focus').click();return}const c=e.target.closest('.card');if(c){st.issue=R.issues[+c.dataset.i];render(false);return}const d=e.target.closest('[data-id]');if(d)select(d.dataset.id,{centreOn:true})});
+$('list').addEventListener('click',e=>{const r=e.target.closest('.iss');if(!r)return;const i=R.issues[+r.dataset.i];st.issue=i;select(i.types[0],{centreOn:true,keepIssue:true})});
+document.querySelectorAll('[data-sev]').forEach(b=>b.addEventListener('click',()=>{const s=b.dataset.sev;st.sev.has(s)?st.sev.delete(s):st.sev.add(s);b.classList.toggle('on');issues()}));
+$('only').addEventListener('change',e=>{st.only=e.target.checked;issues()});
+$('tGraph').onclick=()=>setView('graph');$('tMatrix').onclick=()=>setView('matrix');
+$('color').onchange=e=>{st.color=e.target.value;graph(false)};
+$('focus').onclick=()=>{st.focus=!st.focus;$('focus').classList.toggle('on',st.focus);render(true);if(st.view==='graph')frame()};
+$('frame').onclick=frame;$('analyze').onclick=()=>{st.sel=null;st.issue=null;render(true);frame()};
+$('search').addEventListener('input',e=>{st.search=e.target.value.trim().toLowerCase();if(st.view==='graph')graph(false);tree()});
+document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='f'&&e.target.tagName!=='INPUT'&&st.view==='graph')frame()});
+const ro=new ResizeObserver(()=>{if(st.view==='graph'&&!drag)frame()});ro.observe(view);
+summary();render(true);frame();
+}
+</script></body></html>
