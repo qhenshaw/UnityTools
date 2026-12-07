@@ -15,7 +15,7 @@ namespace UnityTools.CodeMap.Editor
     /// <summary>
     /// A minimal IL reader: walks a method body's bytes and resolves the tokens of instructions that refer to members or
     /// types. Enough to see what a method calls, creates, casts to and which fields it reads or writes, without
-    /// Mono.Cecil or Roslyn.
+    /// extra dependencies.
     /// </summary>
     internal static class ILReader
     {

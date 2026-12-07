@@ -165,8 +165,8 @@ namespace UnityTools.CodeMap.Editor
     }
 
     /// <summary>
-    /// Builds a <see cref="CodeModel"/>. The mock-up ships <see cref="SampleCodeModelSource"/>; a real source would read
-    /// the project's compiled assemblies (reflection plus IL scanning) or its source files (Roslyn).
+    /// Builds a <see cref="CodeModel"/>: <see cref="ProjectCodeModelSource"/> reads the project's compiled assemblies
+    /// (reflection plus IL scanning), <see cref="SampleCodeModelSource"/> is made-up data for learning the window.
     /// </summary>
     public interface ICodeModelSource
     {

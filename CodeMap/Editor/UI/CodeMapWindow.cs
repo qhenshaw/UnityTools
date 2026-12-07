@@ -123,8 +123,6 @@ namespace UnityTools.CodeMap.Editor
                     Analyze();
                 }, _ => _sourceIndex == index ? DropdownMenuAction.Status.Checked : DropdownMenuAction.Status.Normal);
             }
-            _sourceMenu.menu.AppendSeparator();
-            _sourceMenu.menu.AppendAction("Source files (Roslyn) - coming soon", _ => { }, DropdownMenuAction.Status.Disabled);
 
             root.Q<ToolbarButton>("analyze").clicked += Analyze;
 
