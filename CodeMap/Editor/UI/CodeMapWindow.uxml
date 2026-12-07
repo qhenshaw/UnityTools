@@ -1,0 +1,41 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <uie:Toolbar name="toolbar" class="cm-toolbar">
+        <uie:ToolbarMenu name="source-menu" text="This project" tooltip="Which scripts to map" />
+        <uie:ToolbarButton name="analyze" text="Analyze" tooltip="Rebuild the model and run every enabled rule" />
+        <uie:ToolbarSpacer />
+        <uie:ToolbarToggle name="tab-graph" text="Graph" value="true" tooltip="Dependency graph" />
+        <uie:ToolbarToggle name="tab-matrix" text="Matrix" tooltip="Dependency structure matrix" />
+        <uie:ToolbarSpacer />
+        <uie:ToolbarMenu name="color-menu" text="Color: Assembly" />
+        <uie:ToolbarMenu name="edge-menu" text="Edges" tooltip="Which kinds of dependency to draw" />
+        <uie:ToolbarToggle name="focus-toggle" text="Focus" tooltip="Show only the selected type and its direct neighbours" />
+        <uie:ToolbarMenu name="rules-menu" text="Rules" tooltip="Turn rules on or off" />
+        <uie:ToolbarMenu name="export-menu" text="Export" />
+        <ui:VisualElement class="cm-flex" />
+        <uie:ToolbarSearchField name="search" class="cm-search" />
+    </uie:Toolbar>
+    <ui:VisualElement name="summary" class="cm-summary" />
+    <ui:TwoPaneSplitView name="split-left" fixed-pane-index="0" fixed-pane-initial-dimension="230" orientation="Horizontal" class="cm-split">
+        <ui:VisualElement name="sidebar" class="cm-sidebar">
+            <ui:Label text="Scripts" class="cm-pane-title" />
+            <ui:ScrollView name="type-tree" class="cm-tree" />
+        </ui:VisualElement>
+        <ui:TwoPaneSplitView name="split-right" fixed-pane-index="1" fixed-pane-initial-dimension="310" orientation="Horizontal">
+            <ui:TwoPaneSplitView name="split-center" fixed-pane-index="1" fixed-pane-initial-dimension="200" orientation="Vertical">
+                <ui:VisualElement name="view-host" class="cm-view-host" />
+                <ui:VisualElement name="issues-pane" class="cm-issues">
+                    <ui:VisualElement class="cm-pane-header">
+                        <ui:Label name="issues-title" text="Issues" class="cm-pane-title" />
+                        <uie:ToolbarToggle name="filter-error" text="Errors" value="true" class="cm-filter cm-filter--error" />
+                        <uie:ToolbarToggle name="filter-warning" text="Warnings" value="true" class="cm-filter cm-filter--warning" />
+                        <uie:ToolbarToggle name="filter-info" text="Info" value="true" class="cm-filter cm-filter--info" />
+                        <ui:VisualElement class="cm-flex" />
+                        <ui:Toggle name="only-selected" text="Selected type only" class="cm-only-selected" />
+                    </ui:VisualElement>
+                    <ui:ListView name="issue-list" fixed-item-height="24" selection-type="Single" class="cm-issue-list" />
+                </ui:VisualElement>
+            </ui:TwoPaneSplitView>
+            <ui:ScrollView name="inspector" class="cm-inspector" />
+        </ui:TwoPaneSplitView>
+    </ui:TwoPaneSplitView>
+</ui:UXML>
