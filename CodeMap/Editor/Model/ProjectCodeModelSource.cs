@@ -11,8 +11,8 @@ using PackageSource = UnityEditor.PackageManager.PackageSource;
 namespace UnityTools.CodeMap.Editor
 {
     /// <summary>
-    /// The open project's own scripts: every compiled assembly with source files under Assets (and, optionally, in
-    /// embedded, local or git packages), minus test assemblies. Types come from the loaded assemblies, so the map is
+    /// The open project's own scripts: every compiled assembly with source files under Assets, except Assets/Plugins
+    /// (optionally with Plugins and embedded, local or git packages too), minus test assemblies. Types come from the loaded assemblies, so the map is
     /// as fresh as the last compile; script paths and line counts come from the source files.
     /// </summary>
     public class ProjectCodeModelSource : ICodeModelSource
@@ -24,7 +24,7 @@ namespace UnityTools.CodeMap.Editor
             _includePackages = includePackages;
         }
 
-        public string DisplayName => _includePackages ? "This project and its packages" : "This project";
+        public string DisplayName => _includePackages ? "This project, plugins and packages" : "This project";
 
         public CodeModel Build()
         {
@@ -58,6 +58,8 @@ namespace UnityTools.CodeMap.Editor
 
         private bool IsIncluded(string path)
         {
+            // Assets/Plugins is Unity's folder for third-party code (FMOD, SDKs...), which would drown out your own.
+            if (path.StartsWith("Assets/Plugins/", StringComparison.OrdinalIgnoreCase)) return _includePackages;
             if (path.StartsWith("Assets/", StringComparison.Ordinal)) return true;
             if (!_includePackages || !path.StartsWith("Packages/", StringComparison.Ordinal)) return false;
             int slash = path.IndexOf('/', "Packages/".Length);
@@ -73,23 +75,33 @@ namespace UnityTools.CodeMap.Editor
         private readonly Dictionary<string, bool> _packageIncluded = new Dictionary<string, bool>();
 
         /// <summary>
-        /// A test assembly is an assembly definition that references the Test Runner or only compiles with
-        /// UNITY_INCLUDE_TESTS. (nunit.framework.dll is no signal: Unity references it from ordinary editor assemblies.)
-        /// The predefined Assembly-CSharp assemblies are never skipped.
+        /// A test assembly is an assembly definition that only compiles with UNITY_INCLUDE_TESTS, or the older
+        /// "TestAssemblies" optional reference. Decided from the .asmdef alone: Unity adds nunit and the Test Runner to
+        /// ordinary editor assemblies' references. Predefined assemblies (Assembly-CSharp...) have no .asmdef and are
+        /// never skipped.
         /// </summary>
         private static bool IsTestAssembly(UnityEditor.Compilation.Assembly assembly)
         {
-            if (assembly.assemblyReferences.Any(r => r.name == "UnityEngine.TestRunner" || r.name == "UnityEditor.TestRunner")) return true;
             string asmdef = CompilationPipeline.GetAssemblyDefinitionFilePathFromAssemblyName(assembly.name);
             if (string.IsNullOrEmpty(asmdef)) return false;
             try
             {
-                return File.ReadAllText(asmdef).Contains("UNITY_INCLUDE_TESTS");
+                var data = UnityEngine.JsonUtility.FromJson<AsmdefData>(File.ReadAllText(asmdef));
+                return data != null && (Contains(data.defineConstraints, "UNITY_INCLUDE_TESTS") || Contains(data.optionalUnityReferences, "TestAssemblies"));
             }
-            catch (IOException)
+            catch (Exception)
             {
                 return false;
             }
+        }
+
+        private static bool Contains(string[] values, string value) => values != null && values.Any(v => v != null && v.Trim() == value);
+
+        [Serializable]
+        private class AsmdefData
+        {
+            public string[] defineConstraints;
+            public string[] optionalUnityReferences;
         }
 
         /// <summary>

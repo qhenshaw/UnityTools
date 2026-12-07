@@ -236,7 +236,7 @@ namespace UnityTools.CodeMap.Editor
             if (model.Types.Count == 0)
             {
                 ShowMessage(source is ProjectCodeModelSource p && p.DisplayName == "This project"
-                    ? "No compiled scripts found under Assets. Pick \"This project and its packages\" or the sample project from the source menu."
+                    ? "No compiled scripts found under Assets (Assets/Plugins is left out). Pick \"This project, plugins and packages\" or the sample project from the source menu."
                     : $"No scripts found in {source.DisplayName}.");
                 return;
             }
