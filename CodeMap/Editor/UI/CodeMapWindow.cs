@@ -12,8 +12,8 @@ namespace UnityTools.CodeMap.Editor
     /// <summary>
     /// Tools > UnityTools > Code Map. An interactive map of how scripts depend on each other, with rules that flag
     /// circular dependencies, SOLID violations, coupling hot spots and Unity-specific smells.
-    /// This is the mock-up: it runs the real analysis on a built-in sample project; a scanner for the open project
-    /// plugs in as another <see cref="ICodeModelSource"/>.
+    /// By default it scans the open project's compiled scripts (<see cref="ProjectCodeModelSource"/>); a built-in
+    /// sample project is still available from the source menu.
     /// </summary>
     public class CodeMapWindow : EditorWindow
     {
@@ -31,8 +31,19 @@ namespace UnityTools.CodeMap.Editor
         [SerializeField] private View _view = View.Graph;
         [SerializeField] private NodeColorMode _colorMode = NodeColorMode.Assembly;
         [SerializeField] private bool _focus;
+        [SerializeField] private int _sourceIndex;
 
-        private ICodeModelSource _source = new SampleCodeModelSource();
+        private readonly ICodeModelSource[] _sources =
+        {
+            new ProjectCodeModelSource(includePackages: false),
+            new ProjectCodeModelSource(includePackages: true),
+            new SampleCodeModelSource(),
+        };
+
+        /// <summary>More types than this and the matrix asks for Focus or a search instead (it builds a cell per pair).</summary>
+        private const int MatrixLimit = 150;
+
+        private ICodeModelSource Source => _sources[Mathf.Clamp(_sourceIndex, 0, _sources.Length - 1)];
         private CodeMapSettings _settings;
         private AnalysisReport _report;
         private CodeIssue _selectedIssue;
@@ -54,6 +65,7 @@ namespace UnityTools.CodeMap.Editor
         private ToolbarToggle _filterError, _filterWarning, _filterInfo;
         private Toggle _onlySelected;
         private ToolbarMenu _colorMenu;
+        private ToolbarMenu _sourceMenu;
         private readonly Dictionary<string, VisualElement> _treeRows = new Dictionary<string, VisualElement>();
 
         [MenuItem("Tools/UnityTools/Code Map")]
@@ -78,9 +90,6 @@ namespace UnityTools.CodeMap.Editor
             tree.CloneTree(root);
             if (sheet != null) root.styleSheets.Add(sheet);
 
-            _settings = new CodeMapSettings();
-            SampleCodeModelSource.AddLayerRules(_settings);
-
             _viewHost = root.Q("view-host");
             _summary = root.Q("summary");
             _tree = root.Q<ScrollView>("type-tree");
@@ -103,10 +112,19 @@ namespace UnityTools.CodeMap.Editor
 
         private void SetUpToolbar(VisualElement root)
         {
-            var sourceMenu = root.Q<ToolbarMenu>("source-menu");
-            sourceMenu.menu.AppendAction(_source.DisplayName, _ => Analyze(), DropdownMenuAction.Status.Checked);
-            sourceMenu.menu.AppendAction("This project (compiled assemblies) - coming soon", _ => { }, DropdownMenuAction.Status.Disabled);
-            sourceMenu.menu.AppendAction("This project (source files, Roslyn) - coming soon", _ => { }, DropdownMenuAction.Status.Disabled);
+            _sourceMenu = root.Q<ToolbarMenu>("source-menu");
+            for (int i = 0; i < _sources.Length; i++)
+            {
+                int index = i;
+                _sourceMenu.menu.AppendAction(_sources[i].DisplayName, _ =>
+                {
+                    _sourceIndex = index;
+                    _selected = null;
+                    Analyze();
+                }, _ => _sourceIndex == index ? DropdownMenuAction.Status.Checked : DropdownMenuAction.Status.Normal);
+            }
+            _sourceMenu.menu.AppendSeparator();
+            _sourceMenu.menu.AppendAction("Source files (Roslyn) - coming soon", _ => { }, DropdownMenuAction.Status.Disabled);
 
             root.Q<ToolbarButton>("analyze").clicked += Analyze;
 
@@ -164,13 +182,14 @@ namespace UnityTools.CodeMap.Editor
             rulesMenu.menu.AppendAction("Thresholds and layer rules... (coming soon)", _ => { }, DropdownMenuAction.Status.Disabled);
 
             var exportMenu = root.Q<ToolbarMenu>("export-menu");
-            exportMenu.menu.AppendAction("Copy report as Markdown", _ => EditorGUIUtility.systemCopyBuffer = CodeMapExport.Markdown(_report));
-            exportMenu.menu.AppendAction("Copy graph as Graphviz DOT", _ => EditorGUIUtility.systemCopyBuffer = CodeMapExport.Dot(_report));
+            DropdownMenuAction.Status HasReport(DropdownMenuAction _) => _report != null ? DropdownMenuAction.Status.Normal : DropdownMenuAction.Status.Disabled;
+            exportMenu.menu.AppendAction("Copy report as Markdown", _ => EditorGUIUtility.systemCopyBuffer = CodeMapExport.Markdown(_report), HasReport);
+            exportMenu.menu.AppendAction("Copy graph as Graphviz DOT", _ => EditorGUIUtility.systemCopyBuffer = CodeMapExport.Dot(_report), HasReport);
             exportMenu.menu.AppendAction("Save report as Markdown...", _ =>
             {
                 string path = EditorUtility.SaveFilePanel("Save Code Map report", "", "CodeMapReport.md", "md");
                 if (!string.IsNullOrEmpty(path)) File.WriteAllText(path, CodeMapExport.Markdown(_report));
-            });
+            }, HasReport);
 
             var search = root.Q<ToolbarSearchField>("search");
             search.RegisterValueChangedCallback(e =>
@@ -195,7 +214,32 @@ namespace UnityTools.CodeMap.Editor
 
         private void Analyze()
         {
-            CodeModel model = _source.Build();
+            ICodeModelSource source = Source;
+            _sourceMenu.text = source.DisplayName;
+            // Layer rules are project specific; only the sample ships with some until they are configurable.
+            var disabled = _settings?.DisabledRules.ToList() ?? new List<string>();
+            _settings = new CodeMapSettings();
+            _settings.DisabledRules.UnionWith(disabled);
+            if (source is SampleCodeModelSource) SampleCodeModelSource.AddLayerRules(_settings);
+
+            CodeModel model;
+            try
+            {
+                model = source.Build();
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                ShowMessage($"Couldn't read {source.DisplayName}: {e.Message}");
+                return;
+            }
+            if (model.Types.Count == 0)
+            {
+                ShowMessage(source is ProjectCodeModelSource p && p.DisplayName == "This project"
+                    ? "No compiled scripts found under Assets. Pick \"This project and its packages\" or the sample project from the source menu."
+                    : $"No scripts found in {source.DisplayName}.");
+                return;
+            }
             _report = CodeAnalyzer.Analyze(model, _settings);
             if (_selected != null && model.Find(_selected) == null) _selected = null;
             _selectedIssue = null;
@@ -219,11 +263,33 @@ namespace UnityTools.CodeMap.Editor
             return set;
         }
 
+        /// <summary>Replaces everything with a message, for an empty project or a failed scan.</summary>
+        private void ShowMessage(string message)
+        {
+            _report = null;
+            _selected = null;
+            _selectedIssue = null;
+            _viewHost.Clear();
+            _viewHost.Add(new HelpBox(message, HelpBoxMessageType.Info));
+            _summary.Clear();
+            _tree.Clear();
+            _treeRows.Clear();
+            _visibleIssues.Clear();
+            _issueList.Rebuild();
+            _issuesTitle.text = "Issues";
+            _inspector.Clear();
+        }
+
         private void RefreshView()
         {
             if (_report == null) return;
             _viewHost.Clear();
             ICollection<string> visible = VisibleTypes();
+            if (_view == View.Matrix && visible.Count > MatrixLimit)
+            {
+                _viewHost.Add(new HelpBox($"{visible.Count} types is too many for the matrix (limit {MatrixLimit}). Select a type and turn on Focus, or use the graph.", HelpBoxMessageType.Info));
+                return;
+            }
             if (_view == View.Graph)
             {
                 _viewHost.Add(_graph);
@@ -441,7 +507,7 @@ namespace UnityTools.CodeMap.Editor
             var script = string.IsNullOrEmpty(type.ScriptPath) ? null : AssetDatabase.LoadAssetAtPath<MonoScript>(type.ScriptPath);
             var open = new Button(() => AssetDatabase.OpenAsset(script)) { text = "Open Script" };
             open.SetEnabled(script != null);
-            if (script == null) open.tooltip = "The sample project's scripts don't exist.";
+            if (script == null) open.tooltip = Source is SampleCodeModelSource ? "The sample project's scripts don't exist." : "No script file was found for this type.";
             buttons.Add(open);
             buttons.Add(new Button(() => _focusToggle.value = !_focusToggle.value) { text = _focus ? "Show All" : "Focus" });
             _inspector.Add(buttons);
@@ -513,7 +579,7 @@ namespace UnityTools.CodeMap.Editor
         private void BuildOverview()
         {
             if (_report == null) return;
-            _inspector.Add(Text("Project overview", "cm-insp-title"));
+            _inspector.Add(Text("Overview", "cm-insp-title"));
             _inspector.Add(Text("Select a script in the list, graph or matrix to see its metrics, issues and dependencies.", "cm-insp-empty"));
 
             Section("Assembly dependencies");

@@ -744,7 +744,9 @@ public class LevelSelect : MonoBehaviour
 - A scene that isn't in Build Settings (or is disabled there) shows "(not in build)" with an **Add to Build** button, because loading it at runtime would fail.
 
 ## Code Map (preview)
-An interactive map of how your scripts depend on each other, which flags circular dependencies, SOLID violations and Unity-specific smells. Open it with Tools > UnityTools > Code Map. **This is a mock-up:** the window, the analysis and the rules are real, but they run on a built-in sample project (a made-up action game) until a scanner for your own project is added. To see it without Unity, open `CodeMap/Documentation~/CodeMapPreview.html` in a browser.
+An interactive map of how your scripts depend on each other, which flags circular dependencies, SOLID violations and Unity-specific smells. Open it with Tools > UnityTools > Code Map.
+- **Source** (first toolbar menu): **This project** (the default) maps every compiled script under Assets. **This project and its packages** adds embedded, local and git packages. **Sample project** is a made-up action game with every problem baked in, handy for learning the window. To see the sample without Unity, open `CodeMap/Documentation~/CodeMapPreview.html` in a browser.
+- The project scan reads the assemblies Unity last compiled (reflection, plus a scan of each method's IL), so it is exact and takes well under a second, but it shows the last successful compile. Lambdas, iterators and nested types count for the class that declares them, and test assemblies are skipped. Line counts come from the script files; a file with several types splits its lines between them.
 - **Graph:** dependencies point down, so the few arrows that point up are the ones that close a loop (shown in red). Drag to pan, scroll to zoom, F to frame, drag nodes to move them. Colour nodes by assembly, kind, worst issue or instability, hide kinds of dependency, and **Focus** on the selected script and its direct neighbours.
 - **Matrix:** a dependency structure matrix (row uses column), in layer order. Marks below the diagonal point back up the layers; red marks are part of a cycle. It scales to far more scripts than the graph.
 - **Issues:** every finding with severity filters. Click one to highlight the scripts and dependencies involved.
@@ -768,6 +770,8 @@ An interactive map of how your scripts depend on each other, which flags circula
 | CM020 Lookup in Update | Find or GetComponent every frame |
 | CM021 String-based call | SendMessage, BroadcastMessage or Invoke by name |
 | CM022 Unreferenced type | Plain classes nothing uses (MonoBehaviours and ScriptableObjects are skipped) |
+
+Layer rules and thresholds aren't configurable yet, so CM003 only runs on the sample project.
 
 ---
 

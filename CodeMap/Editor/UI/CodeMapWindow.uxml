@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
     <uie:Toolbar name="toolbar" class="cm-toolbar">
-        <uie:ToolbarMenu name="source-menu" text="Sample project (mock data)" tooltip="Where the code comes from" />
+        <uie:ToolbarMenu name="source-menu" text="This project" tooltip="Which scripts to map" />
         <uie:ToolbarButton name="analyze" text="Analyze" tooltip="Rebuild the model and run every enabled rule" />
         <uie:ToolbarSpacer />
         <uie:ToolbarToggle name="tab-graph" text="Graph" value="true" tooltip="Dependency graph" />
