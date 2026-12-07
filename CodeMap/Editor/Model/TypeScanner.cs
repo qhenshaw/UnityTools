@@ -257,6 +257,9 @@ namespace UnityTools.CodeMap.Editor
         {
             if (f.IsStatic || f.IsInitOnly || f.IsLiteral) return false;
             if (f.IsDefined(typeof(NonSerializedAttribute), false)) return false;
+            // Unity only serializes fields of components, assets and [Serializable] classes or structs.
+            Type declaring = f.DeclaringType;
+            if (declaring == null || !(typeof(UnityEngine.Object).IsAssignableFrom(declaring) || declaring.IsDefined(typeof(SerializableAttribute), false))) return false;
             return f.IsPublic || f.IsDefined(typeof(SerializeField), false) || f.IsDefined(typeof(SerializeReference), false);
         }
 

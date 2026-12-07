@@ -72,9 +72,25 @@ namespace UnityTools.CodeMap.Editor
 
         private readonly Dictionary<string, bool> _packageIncluded = new Dictionary<string, bool>();
 
-        private static bool IsTestAssembly(UnityEditor.Compilation.Assembly assembly) =>
-            assembly.compiledAssemblyReferences.Any(r => r.EndsWith("nunit.framework.dll", StringComparison.OrdinalIgnoreCase)) ||
-            assembly.allReferences.Any(r => r.EndsWith("nunit.framework.dll", StringComparison.OrdinalIgnoreCase));
+        /// <summary>
+        /// A test assembly is an assembly definition that references the Test Runner or only compiles with
+        /// UNITY_INCLUDE_TESTS. (nunit.framework.dll is no signal: Unity references it from ordinary editor assemblies.)
+        /// The predefined Assembly-CSharp assemblies are never skipped.
+        /// </summary>
+        private static bool IsTestAssembly(UnityEditor.Compilation.Assembly assembly)
+        {
+            if (assembly.assemblyReferences.Any(r => r.name == "UnityEngine.TestRunner" || r.name == "UnityEditor.TestRunner")) return true;
+            string asmdef = CompilationPipeline.GetAssemblyDefinitionFilePathFromAssemblyName(assembly.name);
+            if (string.IsNullOrEmpty(asmdef)) return false;
+            try
+            {
+                return File.ReadAllText(asmdef).Contains("UNITY_INCLUDE_TESTS");
+            }
+            catch (IOException)
+            {
+                return false;
+            }
+        }
 
         /// <summary>
         /// Maps type names to the source file that declares them, with a line count. Files with several top-level
