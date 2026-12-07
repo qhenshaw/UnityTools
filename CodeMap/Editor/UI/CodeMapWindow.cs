@@ -280,19 +280,26 @@ namespace UnityTools.CodeMap.Editor
             _inspector.Clear();
         }
 
+        /// <summary>Makes this the only child of the view host, without detaching it if it is already there.</summary>
+        private void ShowInHost(VisualElement view)
+        {
+            if (_viewHost.childCount == 1 && _viewHost[0] == view) return;
+            _viewHost.Clear();
+            _viewHost.Add(view);
+        }
+
         private void RefreshView()
         {
             if (_report == null) return;
-            _viewHost.Clear();
             ICollection<string> visible = VisibleTypes();
             if (_view == View.Matrix && visible.Count > MatrixLimit)
             {
-                _viewHost.Add(new HelpBox($"{visible.Count} types is too many for the matrix (limit {MatrixLimit}). Select a type and turn on Focus, or use the graph.", HelpBoxMessageType.Info));
+                ShowInHost(new HelpBox($"{visible.Count} types is too many for the matrix (limit {MatrixLimit}). Select a type and turn on Focus, or use the graph.", HelpBoxMessageType.Info));
                 return;
             }
             if (_view == View.Graph)
             {
-                _viewHost.Add(_graph);
+                ShowInHost(_graph);
                 _graph.SetGraph(_report, visible);
                 _graph.SetSelection(_selected);
                 _graph.SetHighlightIssue(_selectedIssue);
@@ -300,7 +307,7 @@ namespace UnityTools.CodeMap.Editor
             }
             else
             {
-                _viewHost.Add(_matrix);
+                ShowInHost(_matrix);
                 _matrix.SetGraph(_report, visible);
                 _matrix.SetSelection(_selected);
             }

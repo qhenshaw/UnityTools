@@ -17,7 +17,7 @@ namespace UnityTools.CodeMap.Editor
 
     /// <summary>
     /// A pannable, zoomable dependency graph. Nodes are VisualElements; edges are drawn with Painter2D on a layer under
-    /// them. Drag the background to pan, scroll to zoom, drag a node to move it, click a node to select it.
+    /// them. Drag the background (or middle/right drag anywhere) to pan, scroll to zoom, drag a node to move it, click a node to select it.
     /// </summary>
     public class CodeGraphView : VisualElement
     {
@@ -68,7 +68,7 @@ namespace UnityTools.CodeMap.Editor
             _emptyLabel.AddToClassList("cm-graph__empty");
             Add(_emptyLabel);
 
-            var legend = new Label("Drag to pan · scroll to zoom · F to frame · arrows point to dependencies");
+            var legend = new Label("Drag empty space or middle-drag to pan · scroll to zoom · F to frame · arrows point to dependencies");
             legend.AddToClassList("cm-graph__hint");
             legend.pickingMode = PickingMode.Ignore;
             Add(legend);
@@ -76,6 +76,8 @@ namespace UnityTools.CodeMap.Editor
             RegisterCallback<PointerDownEvent>(OnBackgroundDown);
             RegisterCallback<PointerMoveEvent>(OnPointerMove);
             RegisterCallback<PointerUpEvent>(OnPointerUp);
+            RegisterCallback<PointerCaptureOutEvent>(_ => EndDrag());
+            RegisterCallback<DetachFromPanelEvent>(_ => EndDrag());
             RegisterCallback<WheelEvent>(OnWheel);
             RegisterCallback<KeyDownEvent>(e =>
             {
@@ -110,6 +112,7 @@ namespace UnityTools.CodeMap.Editor
         /// <summary>Shows these types from the report, laid out from scratch.</summary>
         public void SetGraph(AnalysisReport report, ICollection<string> visible)
         {
+            EndDrag();
             _report = report;
             _assemblies = report.Model.Assemblies.OrderBy(a => a).ToList();
             _visible = new HashSet<string>(visible);
@@ -207,7 +210,9 @@ namespace UnityTools.CodeMap.Editor
 
             node.RegisterCallback<PointerDownEvent>(e =>
             {
-                if (e.button != 0) return;
+                // Middle and right drag pan even over a node; only the left button moves nodes.
+                if (e.button != 0 || e.altKey) return;
+                _panning = false;
                 _dragNode = type.Id;
                 _dragNodeStart = _positions[type.Id];
                 _pointerStart = e.position;
@@ -253,7 +258,9 @@ namespace UnityTools.CodeMap.Editor
 
         private void OnBackgroundDown(PointerDownEvent e)
         {
-            if (e.button != 0 && e.button != 2) return;
+            // Left drag on empty space, or middle, right or Alt+left drag anywhere, pans.
+            if (e.button < 0 || e.button > 2) return;
+            _dragNode = null;
             _panning = true;
             _moved = false;
             _pointerStart = e.position;
@@ -267,7 +274,7 @@ namespace UnityTools.CodeMap.Editor
             if (!this.HasPointerCapture(e.pointerId)) return;
             Vector2 delta = (Vector2)e.position - _pointerStart;
             if (delta.sqrMagnitude > 9f) _moved = true;
-            if (_dragNode != null)
+            if (_dragNode != null && _nodes.ContainsKey(_dragNode))
             {
                 _positions[_dragNode] = _dragNodeStart + delta / _zoom;
                 Place(_dragNode);
@@ -282,9 +289,18 @@ namespace UnityTools.CodeMap.Editor
 
         private void OnPointerUp(PointerUpEvent e)
         {
-            if (!this.HasPointerCapture(e.pointerId)) return;
-            this.ReleasePointer(e.pointerId);
-            if (_panning && !_moved && e.button == 0) SelectNode(null);
+            bool captured = this.HasPointerCapture(e.pointerId);
+            if (captured) this.ReleasePointer(e.pointerId);
+            if (captured && _panning && !_moved && e.button == 0 && !e.altKey) SelectNode(null);
+            EndDrag();
+        }
+
+        /// <summary>
+        /// Forgets any pan or node drag. Also runs when capture is lost (the window rebuilt the graph, or focus moved),
+        /// so a drag can never carry over to the next button press.
+        /// </summary>
+        private void EndDrag()
+        {
             _panning = false;
             _dragNode = null;
         }

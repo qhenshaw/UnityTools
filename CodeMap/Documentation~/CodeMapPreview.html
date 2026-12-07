@@ -78,7 +78,7 @@ label.ck{display:flex;align-items:center;gap:4px;margin-left:8px}
   <div class="side"><div class="ttl">Scripts</div><div id="tree"></div>
    <div class="legend"><div><i style="background:#999"></i>depends on (arrow points to dependency)</div><div><i style="background:var(--err)"></i>part of a circular dependency</div><div><i style="background:var(--out)"></i>selected type uses</div><div><i style="background:var(--in)"></i>uses the selected type</div><p style="margin:4px 0 0">Dashed: static access or GetComponent/Find. Hollow arrow: inherits or implements.</p></div></div>
   <div class="center">
-   <div class="view" id="view"><svg id="svg"><defs></defs><g id="vp"><g id="edges"></g><g id="nodes"></g></g></svg><div class="matrix" id="matrix" hidden></div><div class="hint" id="hint">Drag to pan · scroll to zoom · F to frame · arrows point to dependencies</div></div>
+   <div class="view" id="view"><svg id="svg"><defs></defs><g id="vp"><g id="edges"></g><g id="nodes"></g></g></svg><div class="matrix" id="matrix" hidden></div><div class="hint" id="hint">Drag empty space or middle-drag to pan · scroll to zoom · F to frame · arrows point to dependencies</div></div>
    <div class="issues"><div class="ih"><span class="ttl" id="ititle">Issues</span>
      <button class="tb on" data-sev="Error">Errors</button><button class="tb on" data-sev="Warning">Warnings</button><button class="tb on" data-sev="Info">Info</button>
      <span class="flex"></span><label class="ck"><input type="checkbox" id="only"> Selected type only</label></div>
@@ -276,7 +276,7 @@ function setView(v){st.view=v;$('tGraph').classList.toggle('on',v==='graph');$('
 // events
 const view=$('view');let drag=null;
 view.addEventListener('pointerdown',e=>{if(st.view!=='graph')return;const n=e.target.closest('.node');view.setPointerCapture(e.pointerId);
- if(n){const id=n.dataset.id;drag={id,x:e.clientX,y:e.clientY,p:{...L.pos.get(id)},moved:false};if(id!==st.sel)select(id)}else drag={pan:true,x:e.clientX,y:e.clientY,ox:st.ox,oy:st.oy,moved:false};view.classList.add('drag')});
+ if(n&&e.button===0){const id=n.dataset.id;drag={id,x:e.clientX,y:e.clientY,p:{...L.pos.get(id)},moved:false};if(id!==st.sel)select(id)}else drag={pan:true,x:e.clientX,y:e.clientY,ox:st.ox,oy:st.oy,moved:false};view.classList.add('drag')});
 view.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(dx*dx+dy*dy>9)drag.moved=true;
  if(drag.pan){st.ox=drag.ox+dx;st.oy=drag.oy+dy;apply()}else if(drag.moved){L.pos.set(drag.id,{x:drag.p.x+dx/st.z,y:drag.p.y+dy/st.z});graph(false)}});
 view.addEventListener('pointerup',()=>{if(drag&&drag.pan&&!drag.moved)select(null);drag=null;view.classList.remove('drag')});
