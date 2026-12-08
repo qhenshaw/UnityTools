@@ -3,8 +3,13 @@
 #define UNITYTOOLS_EMISSION_COMPAT_INCLUDED
 
 #if !defined(SHADERGRAPH_PREVIEW) && defined(UNIVERSAL_PIPELINE_CORE_INCLUDED)
-// URP has no exposure: _HDRPCompatEV (global, EV100) stands in for it; 0 = EV 14, where HDRP's default auto exposure settles in daylight (limitMax 14).
+// URP has no built-in exposure: the scene is pre-exposed at a reference EV100, _HDRPCompatEV (global; 0 = EV 14, where HDRP's
+// default auto exposure settles in daylight, limitMax 14).
 float _HDRPCompatEV;
+// Optional runtime exposure applied in post on top of that (e.g. an HDRP-style auto exposure renderer feature):
+// _URPExposureTexture.x is the multiplier relative to the reference EV, used when _URPExposureEnabled is 1.
+float _URPExposureEnabled;
+TEXTURE2D(_URPExposureTexture);
 #endif
 
 void EmissionEV100_float(float3 Color, float EV, float ExposureWeight, out float3 Out)
@@ -14,7 +19,10 @@ void EmissionEV100_float(float3 Color, float EV, float ExposureWeight, out float
     Out = hdrColor;
 #elif defined(UNIVERSAL_PIPELINE_CORE_INCLUDED)
     float referenceEV = _HDRPCompatEV != 0.0 ? _HDRPCompatEV : 14.0;
-    Out = hdrColor * lerp(1.0, rcp(1.2 * exp2(referenceEV)), ExposureWeight);
+    // Exposure weight 1: exposed like the lighting (pre-exposed at the reference EV, then the runtime exposure).
+    // Weight 0: constant on screen, so it cancels the runtime exposure, as HDRP's node cancels its pre-exposure.
+    float runtimeExposure = _URPExposureEnabled > 0.5 ? max(LOAD_TEXTURE2D(_URPExposureTexture, int2(0, 0)).x, 1e-6) : 1.0;
+    Out = lerp(hdrColor * rcp(runtimeExposure), hdrColor * rcp(1.2 * exp2(referenceEV)), ExposureWeight);
 #else
     // HDRP: same as its Emission node (the material pre-exposes emission afterwards).
     Out = lerp(hdrColor * GetInverseCurrentExposureMultiplier(), hdrColor, ExposureWeight);
