@@ -38,7 +38,7 @@ A collection of gameplay systems, debugging tools and editor tools for Unity, bu
   - [Noise Graph](#noise-graph)
 - **Lighting**
   - [Surround with Volume](#surround-with-volume)
-  - [Assign Volume to Open Scenes](#assign-volume-to-open-scenes)
+  - [Assign Volume / Environment to Open Scenes](#assign-volume--environment-to-open-scenes)
   - [Lightbake Settings](#lightbake-settings)
   - [APV Bake Checklist](#apv-bake-checklist)
 - **Editor and inspector**
@@ -54,7 +54,7 @@ A collection of gameplay systems, debugging tools and editor tools for Unity, bu
 - **URP or HDRP.** The lighting tools reference the Scriptable Render Pipeline core package, so the Built-in Render Pipeline isn't supported.
 - Installed automatically: Input System, Cinemachine, TextMeshPro, uGUI, 2D Sprite and the UI Toolkit, UnityWebRequest, Image Conversion, Screen Capture and Audio modules.
 - Installed automatically: Burst, Collections and Mathematics (used by the Noise Graph).
-- Optional: **HDRP** enables the APV Bake Checklist and Assign Volume to Open Scenes. The **Pipeline** package (`com.unity.pipeline`) adds CLI commands for the Debug Menu and the Noise Graph.
+- The APV Bake Checklist works in URP and HDRP. Assign Volume to Open Scenes is HDRP only; URP has Assign Environment to Open Scenes instead. The **Pipeline** package (`com.unity.pipeline`) adds CLI commands for the Debug Menu and the Noise Graph.
 - No Odin Inspector needed (since 5.0.0).
 
 ## Installation
@@ -554,7 +554,7 @@ Stands in for a prefab in a scene and spawns it at runtime, which keeps prefab i
 - **Spawn On Start** (on), **Parent Mode** (None, Same Scene (default), Self, Same Parent), **Destroy Spawner** (on; Play mode only, never with Parent Mode Self) and **Auto Name** (renames the spawner to "<Prefab> Spawner").
 - Replace works on every selected prefab instance as one Undo step, keeping each one's position, rotation, parent and place in the hierarchy. Prefab overrides can't be kept by a spawner, so instances with overrides are listed first: replace anyway, skip them, or cancel.
 - The prefab spawns at the spawner's position and rotation and keeps its own scale; the spawner's scale is ignored.
-- The Scene view preview is drawn with the **Preview Material** tinted by **Color**, or as tinted gizmos when no material is set. The default preview material uses an HDRP Shader Graph: in URP, clear it to use the gizmo preview.
+- The Scene view preview is drawn with the **Preview Material** tinted by **Color**, or as tinted gizmos when no material is set. The default preview material uses the Hologram Shader Graph, which builds for URP and HDRP.
 - From code: `Spawn()`, `Spawn(prefab)` and `SetPrefab(prefab)`.
 
 ## Hide Children
@@ -672,8 +672,9 @@ Wraps the selected objects with a lighting volume sized to their bounds (mesh re
 
 A multi-selection makes one volume, created at the root of the selected objects' scene.
 
-## Assign Volume to Open Scenes
-HDRP only. Select a Volume with a profile, then GameObject > Light > Assign Volume to Open Scenes: its profile becomes the Static Lighting Sky of every loaded scene, and the Lighting Settings asset of the Volume's scene is copied to all of them, as one Undo step.
+## Assign Volume / Environment to Open Scenes
+- **HDRP:** select a Volume with a profile, then GameObject > Light > Assign Volume to Open Scenes: its profile becomes the Static Lighting Sky of every loaded scene, and the Lighting Settings asset of the Volume's scene is copied to all of them, as one Undo step.
+- **URP:** with several scenes loaded, select any object in the scene to copy from (or nothing, for the active scene), then GameObject > Light > Assign Environment to Open Scenes: that scene's environment (skybox, ambient and reflection sources, fog) and Lighting Settings asset are copied to every loaded scene, as one Undo step.
 
 ## Lightbake Settings
 A component that applies lighting settings (static flags, Receive GI, shadow casting) to every mesh renderer and terrain under it. Add **Lightbake Settings** to a parent, pick a **Preset** (Full Static, Static No Shadows, Full Dynamic, Dynamic No Shadows, Dynamic Bake Reflections) or set the fields, and press **Apply**.
@@ -682,11 +683,11 @@ A component that applies lighting settings (static flags, Receive GI, shadow cas
 - Terrains get only the static flags and shadow casting mode. Skinned meshes and objects without a renderer are left untouched.
 
 ## APV Bake Checklist
-A walkthrough for baking HDRP lighting with Adaptive Probe Volumes and no lightmaps. Open it with Window > Rendering > APV Bake Checklist.
-- It checks the HDRP assets, frame settings, Lighting Settings, Static Lighting Sky, Baking Set, Probe Volumes, renderers, Lightbake Settings components, lights and emissive materials of every loaded scene, with **Fix** and **Select** buttons per row. **Fix All** applies every safe fix as one Undo step.
+A walkthrough for baking URP or HDRP lighting with Adaptive Probe Volumes and no lightmaps. Open it with Window > Rendering > APV Bake Checklist.
+- It checks the pipeline assets (and HDRP's frame settings), Lighting Settings, the sky (HDRP's Static Lighting Sky, URP's active scene skybox), Baking Set, Probe Volumes, renderers, Lightbake Settings components, lights and emissive materials of every loaded scene, with **Fix** and **Select** buttons per row. **Fix All** applies every safe fix as one Undo step.
 - Toolbar buttons: Refresh, Bake (probes + reflections), Bake probes only, Clear baked data, Add Adjustment Volume, and Cancel while baking. Post-bake checks confirm the baked data and zero lightmaps.
 - Realtime lights are listed, never changed. Manual check ticks are remembered per scene on this computer.
-- Without HDRP the window only shows a message.
+- It follows the active pipeline when both are installed. Without URP or HDRP the window only shows a message.
 
 ---
 

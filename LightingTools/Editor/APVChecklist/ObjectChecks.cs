@@ -1,10 +1,9 @@
-#if HDRP
+#if HDRP || URP
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.Rendering.HighDefinition;
 
 namespace UnityTools.Lighting.Editor.APVChecklist
 {
@@ -201,7 +200,7 @@ namespace UnityTools.Lighting.Editor.APVChecklist
 
         /// <summary>
         /// HDRP materials keep the real emission in _EmissiveColor; their legacy _EmissionColor is white for the
-        /// lightmapper's sake and says nothing. Only fall back to _EmissionColor on non-HDRP shaders.
+        /// lightmapper's sake and says nothing. Only fall back to _EmissionColor on other shaders (URP's included).
         /// </summary>
         private static bool IsEmissive(Material material)
         {

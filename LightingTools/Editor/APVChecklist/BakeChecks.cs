@@ -1,11 +1,13 @@
-#if HDRP
+#if HDRP || URP
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+#if HDRP
 using UnityEngine.Rendering.HighDefinition;
+#endif
 
 namespace UnityTools.Lighting.Editor.APVChecklist
 {
@@ -34,19 +36,19 @@ namespace UnityTools.Lighting.Editor.APVChecklist
 
         public override CheckResult Evaluate(ChecklistContext context)
         {
-            var sets = HdrpAccess.FindAllBakingSets();
+            var sets = ApvAccess.FindAllBakingSets();
             var used = context.Scenes
-                .Select(s => HdrpAccess.FindBakingSetForScene(sets, SceneCheckUtility.SceneGuid(s)))
+                .Select(s => ApvAccess.FindBakingSetForScene(sets, SceneCheckUtility.SceneGuid(s)))
                 .Where(s => s != null)
                 .Distinct()
                 .ToList();
             if (used.Count == 0) return CheckResult.NotApplicable("Add the scenes to a Baking Set first.");
 
-            var unbaked = used.Where(s => !HdrpAccess.HasBakedData(s)).ToList();
+            var unbaked = used.Where(s => !ApvAccess.HasBakedData(s)).ToList();
             if (unbaked.Count > 0) return CheckResult.Fail($"Not baked yet: {ChecklistContext.Names(unbaked)}. Use Bake above.").WithTargets(unbaked);
 
-            long bytes = used.Sum(s => System.Math.Max(0, HdrpAccess.GetBakedDataSize(s)));
-            string size = used.Any(s => HdrpAccess.GetBakedDataSize(s) < 0) ? "size unknown" : EditorUtility.FormatBytes(bytes);
+            long bytes = used.Sum(s => System.Math.Max(0, ApvAccess.GetBakedDataSize(s)));
+            string size = used.Any(s => ApvAccess.GetBakedDataSize(s) < 0) ? "size unknown" : EditorUtility.FormatBytes(bytes);
             return CheckResult.Pass($"Baked ({size} on disk).").WithTargets(used);
         }
     }
@@ -87,14 +89,26 @@ namespace UnityTools.Lighting.Editor.APVChecklist
 
         public override CheckResult Evaluate(ChecklistContext context)
         {
-            var baked = new List<HDAdditionalReflectionData>();
+            var baked = new List<Component>();
+            var missing = new List<Component>();
             foreach (ReflectionProbe probe in context.ReflectionProbes)
             {
-                if (probe.isActiveAndEnabled && probe.TryGetComponent(out HDAdditionalReflectionData data) && data.mode == ProbeSettings.Mode.Baked) baked.Add(data);
+                if (!probe.isActiveAndEnabled) continue;
+#if HDRP
+                if (probe.TryGetComponent(out HDAdditionalReflectionData data))
+                {
+                    if (data.mode != ProbeSettings.Mode.Baked) continue;
+                    baked.Add(data);
+                    if (data.bakedTexture == null) missing.Add(data);
+                    continue;
+                }
+#endif
+                if (probe.mode != ReflectionProbeMode.Baked) continue;
+                baked.Add(probe);
+                if (probe.bakedTexture == null) missing.Add(probe);
             }
             if (baked.Count == 0) return CheckResult.NotApplicable("No baked reflection probes.");
 
-            var missing = baked.Where(d => d.bakedTexture == null).ToList();
             if (missing.Count == 0) return CheckResult.Pass($"{baked.Count} baked reflection probe(s) have data.");
             return CheckResult.Warn($"{missing.Count} baked reflection probe(s) have no baked data. Use Bake (all).")
                 .WithTargets(missing.Select(d => (Object)d.gameObject));
@@ -105,18 +119,23 @@ namespace UnityTools.Lighting.Editor.APVChecklist
     {
         public static List<SetupCheck> CreateAll()
         {
-            return new List<SetupCheck>
+            var checks = new List<SetupCheck>();
+            ApvPipeline pipeline = ApvAccess.ActivePipeline;
+#if HDRP
+            if (pipeline == ApvPipeline.Hdrp) checks.AddRange(new SetupCheck[] { new HdrpUsesApvCheck(), new FrameSettingsApvCheck() });
+#endif
+#if URP
+            if (pipeline == ApvPipeline.Urp) checks.Add(new UrpUsesApvCheck());
+#endif
+            checks.AddRange(new SetupCheck[] { new LightingSettingsAssignedCheck(), new BakedGICheck(), new RealtimeGICheck(), new LightmapResolutionCheck(), new LightingModeCheck() });
+#if HDRP
+            if (pipeline == ApvPipeline.Hdrp) checks.AddRange(new SetupCheck[] { new StaticLightingSkyCheck(), new DuplicateStaticSkyCheck() });
+#endif
+#if URP
+            if (pipeline == ApvPipeline.Urp) checks.Add(new SkyboxEnvironmentCheck());
+#endif
+            checks.AddRange(new List<SetupCheck>
             {
-                new HdrpUsesApvCheck(),
-                new FrameSettingsApvCheck(),
-
-                new LightingSettingsAssignedCheck(),
-                new BakedGICheck(),
-                new RealtimeGICheck(),
-                new LightmapResolutionCheck(),
-                new LightingModeCheck(),
-                new StaticLightingSkyCheck(),
-                new DuplicateStaticSkyCheck(),
                 new BakingSetCheck(),
                 new ProbeVolumeCoverageCheck(),
                 new ProbeVolumesOptionsCheck(),
@@ -137,11 +156,12 @@ namespace UnityTools.Lighting.Editor.APVChecklist
                     "Rendering Debugger > Probe Volume: turn on Display Probes and look for dark or bright probes inside walls " +
                     "and light leaking through thin geometry. Fix leaks with Probe Adjustment Volumes or the Probe Volumes " +
                     "Options bias values.",
-                    "Open Rendering Debugger", HdrpAccess.OpenRenderingDebugger),
+                    "Open Rendering Debugger", ApvAccess.OpenRenderingDebugger),
                 new ManualCheck(CheckSection.Verify, "verify.manual-dynamic", "Dynamic objects pick up the baked light",
                     "Enter Play mode and move a dynamic object (a character) through bright and dark areas; it should brighten " +
                     "and darken with the bake."),
-            };
+            });
+            return checks;
         }
     }
 }

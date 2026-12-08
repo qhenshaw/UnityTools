@@ -1,6 +1,13 @@
 # Changelog
 All notable changes to Unity Tools. Versions are git tags: install one with `https://github.com/qhenshaw/UnityTools.git#<version>`.
 
+## 7.3.0 - 2026-12-08
+- The package now works in URP projects as well as HDRP ones. No pipeline is a dependency; HDRP projects keep the behaviour they had.
+- APV Bake Checklist (Window > Rendering > APV Bake Checklist) works in URP: it checks that the URP assets use Adaptive Probe Volumes, that Mixed Lighting is on for Shadowmask, and that the active scene has a skybox to bake, in place of HDRP's frame settings and Static Lighting Sky checks. With both pipelines installed it follows the active one. Baking sets, the Lighting window and volume overrides now go through `ApvAccess`, shared by both pipelines.
+- Added GameObject > Light > Assign Environment to Open Scenes (URP): copies the selected object's scene's environment (skybox, ambient and reflection sources, fog) and Lighting Settings asset to every loaded scene, the URP counterpart of Assign Volume to Open Scenes.
+- The Hologram shader builds for URP as well as HDRP. Its emission goes through `Shaders/EmissionCompat.hlsl`, which keeps HDRP's exposure behaviour in HDRP and pre-exposes at EV 14 in URP.
+- The Prefab Spawner's default preview material (Hologram) works in URP, so it no longer needs clearing there.
+
 ## 7.2.0 - 2026-12-07
 - Added a preview of the Code Map (`UnityTools.CodeMap.Editor`, editor only), Tools > UnityTools > Code Map: a UI Toolkit window that shows how scripts depend on each other as a graph or a dependency matrix, and flags circular dependencies, layer violations, SOLID violations (god classes, fat interfaces, refused bequests, singleton hubs...) and Unity smells such as Find in Update. By default it maps the open project's compiled scripts (reflection plus an IL scan of method bodies); a sample project is in the source menu, and `CodeMap/Documentation~/CodeMapPreview.html` shows that sample in a browser.
 

@@ -7,14 +7,14 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
 
-#if HDRP
+#if HDRP || URP
 using UnityEngine.Rendering;
 #endif
 
 namespace UnityTools.Lighting.Editor.APVChecklist
 {
     /// <summary>
-    /// Walkthrough for an HDRP light bake that uses Adaptive Probe Volumes and no lightmaps. Every row checks one
+    /// Walkthrough for an HDRP or URP light bake that uses Adaptive Probe Volumes and no lightmaps. Every row checks one
     /// setting in the project or the loaded scenes and offers a Fix and a Select button. Re-checks itself when the
     /// scenes, hierarchy, undo stack or project change.
     /// </summary>
@@ -31,7 +31,7 @@ namespace UnityTools.Lighting.Editor.APVChecklist
             window.minSize = new Vector2(420, 300);
         }
 
-#if HDRP
+#if HDRP || URP
         private List<SetupCheck> _checks;
         private readonly Dictionary<SetupCheck, CheckResult> _results = new Dictionary<SetupCheck, CheckResult>();
         private ChecklistContext _context;
@@ -471,7 +471,7 @@ namespace UnityTools.Lighting.Editor.APVChecklist
         public void CreateGUI()
         {
             rootVisualElement.Add(new HelpBox(
-                "The APV Bake Checklist needs the High Definition Render Pipeline package (com.unity.render-pipelines.high-definition).",
+                "The APV Bake Checklist needs the High Definition or Universal Render Pipeline package.",
                 HelpBoxMessageType.Info));
         }
 #endif

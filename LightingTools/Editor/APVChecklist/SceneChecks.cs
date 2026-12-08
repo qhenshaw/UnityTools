@@ -1,4 +1,4 @@
-#if HDRP
+#if HDRP || URP
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -6,7 +6,9 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+#if HDRP
 using UnityEngine.Rendering.HighDefinition;
+#endif
 using UnityEngine.SceneManagement;
 
 namespace UnityTools.Lighting.Editor.APVChecklist
@@ -170,10 +172,13 @@ namespace UnityTools.Lighting.Editor.APVChecklist
         public override CheckSection Section => CheckSection.Scene;
         public override string Id => "scene.lighting-mode";
         public override string Title => "Lighting Mode fits the scene";
-        public override string Help =>
-            "Baked Indirect: probes give indirect light, all shadows stay realtime. Shadowmask: Mixed lights also bake " +
-            "distant shadows into APV probe occlusion, which needs shadowmask support in the HDRP asset and frame settings " +
-            "and costs extra memory. Subtractive isn't supported by HDRP.";
+        public override string Help => ApvAccess.ActivePipeline == ApvPipeline.Urp
+            ? "Baked Indirect: probes give indirect light, all shadows stay realtime. Shadowmask: Mixed lights also bake " +
+              "distant shadows into APV probe occlusion, which needs Mixed Lighting on in the URP asset and costs extra " +
+              "memory. Subtractive bakes Mixed lights' shadows into lightmaps, which an APV-only bake doesn't make."
+            : "Baked Indirect: probes give indirect light, all shadows stay realtime. Shadowmask: Mixed lights also bake " +
+              "distant shadows into APV probe occlusion, which needs shadowmask support in the HDRP asset and frame settings " +
+              "and costs extra memory. Subtractive isn't supported by HDRP.";
 
         public override CheckResult Evaluate(ChecklistContext context)
         {
@@ -191,7 +196,10 @@ namespace UnityTools.Lighting.Editor.APVChecklist
 
             if (mode == MixedLightingMode.Subtractive)
             {
-                return CheckResult.Warn("Subtractive isn't supported by HDRP.").WithTargets(assets)
+                string why = ApvAccess.ActivePipeline == ApvPipeline.Urp
+                    ? "Subtractive needs lightmaps for its baked shadows, and an APV bake makes none."
+                    : "Subtractive isn't supported by HDRP.";
+                return CheckResult.Warn(why).WithTargets(assets)
                     .WithFix("Set Lighting Mode to Baked Indirect", assets.Count, () =>
                     {
                         foreach (LightingSettings s in assets) FixUtility.Modify(s, "Set Lighting Mode", x => x.mixedBakeMode = MixedLightingMode.IndirectOnly);
@@ -199,6 +207,43 @@ namespace UnityTools.Lighting.Editor.APVChecklist
             }
 
             if (mode == MixedLightingMode.Shadowmask)
+            {
+                CheckResult support = ShadowmaskSupport();
+                if (support != null) return support;
+
+                if (mixedLights == 0)
+                {
+                    return CheckResult.Info("Lighting Mode is Shadowmask, but there are no Mixed lights, so it has no effect. Baked Indirect would do the same with less data.");
+                }
+
+                return CheckResult.Pass($"Shadowmask: {mixedLights} Mixed light(s) bake distant shadows into probe occlusion.");
+            }
+
+            return CheckResult.Pass("Baked Indirect: probes give indirect light, shadows stay realtime.");
+        }
+
+        /// <summary>A warning with a fix when the active pipeline can't show baked shadowmask shadows, otherwise null.</summary>
+        private static CheckResult ShadowmaskSupport()
+        {
+#if URP
+            if (ApvAccess.ActivePipeline == ApvPipeline.Urp)
+            {
+                var off = UrpAccess.GetAllUrpAssets().Where(a => !a.supportsMixedLighting).ToList();
+                if (off.Count == 0) return null;
+                return CheckResult.Warn($"Lighting Mode is Shadowmask, but Mixed Lighting is off in {ChecklistContext.Names(off)}, so baked shadows won't show.")
+                    .WithTargets(off)
+                    .WithFix($"Turn on Mixed Lighting in {off.Count} URP asset(s)", off.Count, () =>
+                    {
+                        foreach (var asset in off)
+                        {
+                            if (!UrpAccess.SetMixedLightingSupport(asset, true)) UrpAccess.OpenUrpGraphicsSettings();
+                        }
+                        AssetDatabase.SaveAssets();
+                    });
+            }
+#endif
+#if HDRP
+            if (ApvAccess.ActivePipeline == ApvPipeline.Hdrp)
             {
                 var noSupport = HdrpAccess.GetAllHdrpAssets().Where(a => !a.currentPlatformRenderPipelineSettings.supportShadowMask).ToList();
                 bool? frameSetting = HdrpAccess.GetDefaultCameraFrameSetting(FrameSettingsField.Shadowmask);
@@ -217,19 +262,13 @@ namespace UnityTools.Lighting.Editor.APVChecklist
                             AssetDatabase.SaveAssets();
                         });
                 }
-
-                if (mixedLights == 0)
-                {
-                    return CheckResult.Info("Lighting Mode is Shadowmask, but there are no Mixed lights, so it has no effect. Baked Indirect would do the same with less data.");
-                }
-
-                return CheckResult.Pass($"Shadowmask: {mixedLights} Mixed light(s) bake distant shadows into probe occlusion.");
             }
-
-            return CheckResult.Pass("Baked Indirect: probes give indirect light, shadows stay realtime.");
+#endif
+            return null;
         }
     }
 
+#if HDRP
     internal sealed class StaticLightingSkyCheck : SetupCheck
     {
         public override CheckSection Section => CheckSection.Scene;
@@ -258,9 +297,9 @@ namespace UnityTools.Lighting.Editor.APVChecklist
             }
 
             Volume source = context.Volumes.FirstOrDefault(v => SceneCheckUtility.IsActiveGlobal(v) && v.sharedProfile.Has<VisualEnvironment>());
-            VolumeProfile profile = source != null ? source.sharedProfile : HdrpAccess.GetDefaultVolumeProfile();
+            VolumeProfile profile = source != null ? source.sharedProfile : ApvAccess.GetDefaultVolumeProfile();
             var result = CheckResult.Fail($"No Static Lighting Sky with a sky selected: {string.Join(", ", missing.Select(s => s.name))}.");
-            if (profile == null) return result.WithUIFix("Open the Lighting window (Environment tab)", HdrpAccess.OpenLightingWindow);
+            if (profile == null) return result.WithUIFix("Open the Lighting window (Environment tab)", ApvAccess.OpenLightingWindow);
 
             string from = source != null ? $"global Volume '{source.name}'" : "the HDRP default volume profile";
             return result.WithFix($"Use '{profile.name}' (from {from}) as the static sky in {missing.Count} scene(s)", missing.Count, () =>
@@ -309,6 +348,40 @@ namespace UnityTools.Lighting.Editor.APVChecklist
         }
     }
 
+#endif
+
+#if URP
+    internal sealed class SkyboxEnvironmentCheck : SetupCheck
+    {
+        public override CheckSection Section => CheckSection.Scene;
+        public override string Id => "scene.skybox-environment";
+        public override string Title => "The active scene has a sky to bake";
+        public override string Help =>
+            "The sky that lights the bake comes from the active scene's Lighting > Environment: Skybox Material, with " +
+            "Environment Lighting Source set to Skybox. With several scenes loaded, the active scene's environment lights " +
+            "them all. Without a skybox, APV bakes no sky light.";
+
+        public override CheckResult Evaluate(ChecklistContext context)
+        {
+            if (context.Scenes.Count == 0) return CheckResult.NotApplicable("No scene is loaded.");
+
+            Material skybox = RenderSettings.skybox;
+            string scene = SceneManager.GetActiveScene().name;
+            if (RenderSettings.ambientMode != AmbientMode.Skybox)
+            {
+                return CheckResult.Info($"'{scene}' lights the bake with an ambient {RenderSettings.ambientMode} instead of its skybox.")
+                    .WithUIFix("Open the Lighting window (Environment tab)", ApvAccess.OpenLightingWindow);
+            }
+            if (skybox == null)
+            {
+                return CheckResult.Fail($"'{scene}' has no Skybox Material, so the bake gets no sky light.")
+                    .WithUIFix("Open the Lighting window (Environment tab)", ApvAccess.OpenLightingWindow);
+            }
+            return CheckResult.Pass($"Sky: '{skybox.name}' (intensity {RenderSettings.ambientIntensity:0.##}).").WithTargets(new Object[] { skybox });
+        }
+    }
+#endif
+
     internal sealed class BakingSetCheck : SetupCheck
     {
         public override CheckSection Section => CheckSection.Scene;
@@ -331,8 +404,8 @@ namespace UnityTools.Lighting.Editor.APVChecklist
                     .WithUIFix("Save the modified scenes (asks first)", () => EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo(), "Save");
             }
 
-            var sets = HdrpAccess.FindAllBakingSets();
-            var byScene = context.Scenes.ToDictionary(s => s, s => HdrpAccess.FindBakingSetForScene(sets, SceneCheckUtility.SceneGuid(s)));
+            var sets = ApvAccess.FindAllBakingSets();
+            var byScene = context.Scenes.ToDictionary(s => s, s => ApvAccess.FindBakingSetForScene(sets, SceneCheckUtility.SceneGuid(s)));
             var missing = byScene.Where(p => p.Value == null).Select(p => p.Key).ToList();
             var used = byScene.Values.Where(v => v != null).Distinct().ToList();
 
@@ -340,7 +413,7 @@ namespace UnityTools.Lighting.Editor.APVChecklist
             {
                 return CheckResult.Warn($"The loaded scenes are split across {used.Count} Baking Sets ({ChecklistContext.Names(used)}); a bake only covers one set.")
                     .WithTargets(used)
-                    .WithUIFix("Open the Lighting window to move scenes between sets", HdrpAccess.OpenLightingWindow);
+                    .WithUIFix("Open the Lighting window to move scenes between sets", ApvAccess.OpenLightingWindow);
             }
 
             if (missing.Count > 0)
@@ -349,7 +422,7 @@ namespace UnityTools.Lighting.Editor.APVChecklist
                 string fix = existing != null
                     ? $"Add {missing.Count} scene(s) to '{existing.name}' and use it in the Lighting window"
                     : "Create a Baking Set next to the active scene, add the loaded scenes and use it in the Lighting window";
-                bool inTemporary = missing.Any(s => HdrpAccess.IsTemporary(HdrpAccess.GetRegisteredBakingSet(SceneCheckUtility.SceneGuid(s))));
+                bool inTemporary = missing.Any(s => ApvAccess.IsTemporary(ApvAccess.GetRegisteredBakingSet(SceneCheckUtility.SceneGuid(s))));
                 string why = inTemporary ? " (only in the Lighting window's temporary Single Scene set, which isn't saved)" : "";
                 return CheckResult.Fail($"Not in any saved Baking Set: {string.Join(", ", missing.Select(s => s.name))}{why}.")
                     .WithFix(fix, missing.Count, () =>
@@ -357,13 +430,13 @@ namespace UnityTools.Lighting.Editor.APVChecklist
                         Scene active = SceneManager.GetActiveScene();
                         ProbeVolumeBakingSet set = existing != null
                             ? existing
-                            : HdrpAccess.CreateBakingSet($"{SceneCheckUtility.SceneFolder(active)}/{active.name} Baking Set.asset");
+                            : ApvAccess.CreateBakingSet($"{SceneCheckUtility.SceneFolder(active)}/{active.name} Baking Set.asset");
                         AddScenes(set, missing);
                     });
             }
 
             ProbeVolumeBakingSet bakingSet = used[0];
-            if (context.IsMultiScene && HdrpAccess.IsLightingTabInSingleSceneMode() == true)
+            if (context.IsMultiScene && ApvAccess.IsLightingTabInSingleSceneMode() == true)
             {
                 return CheckResult.Warn($"All scenes are in '{bakingSet.name}', but the Lighting window is in Single Scene mode, which takes the active scene back out of multi-scene sets.")
                     .WithTargets(new Object[] { bakingSet })
@@ -375,7 +448,7 @@ namespace UnityTools.Lighting.Editor.APVChecklist
         }
 
         /// <summary>
-        /// Adds the scenes to the set and makes it the Lighting window's active set. Scenes that HDRP maps to the
+        /// Adds the scenes to the set and makes it the Lighting window's active set. Scenes that APV maps to the
         /// Lighting window's temporary Single Scene set are released from it first, otherwise TryAddScene refuses them.
         /// Throws (so the window shows the failure) when a scene still can't be added.
         /// </summary>
@@ -388,7 +461,7 @@ namespace UnityTools.Lighting.Editor.APVChecklist
                 string guid = SceneCheckUtility.SceneGuid(scene);
                 if (set.sceneGUIDs.Contains(guid)) continue;
 
-                ProbeVolumeBakingSet owner = HdrpAccess.ReleaseFromTemporarySet(guid);
+                ProbeVolumeBakingSet owner = ApvAccess.ReleaseFromTemporarySet(guid);
                 if (owner == set) continue;
                 if (set.TryAddScene(guid))
                 {
@@ -396,7 +469,7 @@ namespace UnityTools.Lighting.Editor.APVChecklist
                 }
                 else
                 {
-                    failed.Add(owner != null ? $"'{scene.name}' belongs to Baking Set '{owner.name}'" : $"HDRP refused '{scene.name}'");
+                    failed.Add(owner != null ? $"'{scene.name}' belongs to Baking Set '{owner.name}'" : $"APV refused '{scene.name}'");
                 }
             }
             EditorUtility.SetDirty(set);
@@ -413,7 +486,7 @@ namespace UnityTools.Lighting.Editor.APVChecklist
 
         private static void UseInLightingWindow(ProbeVolumeBakingSet set)
         {
-            if (!HdrpAccess.MakeActiveBakingSet(set))
+            if (!ApvAccess.MakeActiveBakingSet(set))
             {
                 Debug.LogWarning($"APV Bake Checklist: set the Lighting window's Baking Mode to 'Baking Set' and pick '{set.name}' " +
                                  "(Window > Rendering > Lighting > Adaptive Probe Volumes).", set);
@@ -508,7 +581,7 @@ namespace UnityTools.Lighting.Editor.APVChecklist
         public override string Title => "Probe Volumes Options override is set";
         public override string Help =>
             "The Probe Volumes Options volume override controls normal/view bias and leak reduction, the main tools against " +
-            "light leaking through walls. It must be on a global Volume or in the HDRP default volume profile.";
+            "light leaking through walls. It must be on a global Volume or in the pipeline's default volume profile.";
 
         public override CheckResult Evaluate(ChecklistContext context)
         {
@@ -518,17 +591,17 @@ namespace UnityTools.Lighting.Editor.APVChecklist
                     return CheckResult.Pass($"On global Volume '{volume.name}': {Describe(options)}.").WithTargets(new Object[] { volume.gameObject });
             }
 
-            VolumeProfile defaultProfile = HdrpAccess.GetDefaultVolumeProfile();
+            VolumeProfile defaultProfile = ApvAccess.GetDefaultVolumeProfile();
             if (defaultProfile != null && defaultProfile.TryGet(out ProbeVolumesOptions defaults) && defaults.active)
-                return CheckResult.Pass($"In the HDRP default volume profile: {Describe(defaults)}.").WithTargets(new Object[] { defaultProfile });
+                return CheckResult.Pass($"In the {ApvAccess.PipelineName} default volume profile: {Describe(defaults)}.").WithTargets(new Object[] { defaultProfile });
 
             Volume target = context.Volumes.FirstOrDefault(SceneCheckUtility.IsActiveGlobal);
             VolumeProfile profile = target != null ? target.sharedProfile : defaultProfile;
-            var result = CheckResult.Warn("No Probe Volumes Options override, so leak reduction and bias use HDRP's defaults.");
+            var result = CheckResult.Warn("No Probe Volumes Options override, so leak reduction and bias use Unity's defaults.");
             if (profile == null) return result;
 
-            string where = target != null ? $"global Volume '{target.name}' (profile '{profile.name}')" : "the HDRP default volume profile";
-            return result.WithFix($"Add Probe Volumes Options to {where}", 1, () => HdrpAccess.AddOverride<ProbeVolumesOptions>(profile));
+            string where = target != null ? $"global Volume '{target.name}' (profile '{profile.name}')" : $"the {ApvAccess.PipelineName} default volume profile";
+            return result.WithFix($"Add Probe Volumes Options to {where}", 1, () => ApvAccess.AddOverride<ProbeVolumesOptions>(profile));
         }
 
         private static string Describe(ProbeVolumesOptions o)
