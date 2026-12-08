@@ -3,7 +3,7 @@
 #define UNITYTOOLS_EMISSION_COMPAT_INCLUDED
 
 #if !defined(SHADERGRAPH_PREVIEW) && defined(UNIVERSAL_PIPELINE_CORE_INCLUDED)
-// URP has no exposure: _HDRPCompatEV (global, EV100) stands in for it; 0 = HDRP's default physical camera (~EV 14.64).
+// URP has no exposure: _HDRPCompatEV (global, EV100) stands in for it; 0 = EV 14, where HDRP's default auto exposure settles in daylight (limitMax 14).
 float _HDRPCompatEV;
 #endif
 
@@ -13,7 +13,7 @@ void EmissionEV100_float(float3 Color, float EV, float ExposureWeight, out float
 #if defined(SHADERGRAPH_PREVIEW)
     Out = hdrColor;
 #elif defined(UNIVERSAL_PIPELINE_CORE_INCLUDED)
-    float referenceEV = _HDRPCompatEV != 0.0 ? _HDRPCompatEV : 14.64;
+    float referenceEV = _HDRPCompatEV != 0.0 ? _HDRPCompatEV : 14.0;
     Out = hdrColor * lerp(1.0, rcp(1.2 * exp2(referenceEV)), ExposureWeight);
 #else
     // HDRP: same as its Emission node (the material pre-exposes emission afterwards).
