@@ -36,6 +36,7 @@ A collection of gameplay systems, debugging tools and editor tools for Unity, bu
   - [Vertex Painter](#vertex-painter)
   - [Gradient Editor](#gradient-editor)
   - [Noise Graph](#noise-graph)
+  - [Terrain FBX Exporter](#terrain-fbx-exporter)
 - **Lighting**
   - [Surround with Volume](#surround-with-volume)
   - [Assign Volume / Environment to Open Scenes](#assign-volume--environment-to-open-scenes)
@@ -665,6 +666,13 @@ Builds tileable noise textures, flipbooks, variation atlases and 3D volumes from
 
 # Lighting
 
+## Terrain FBX Exporter
+Tools > UnityTools > Terrain FBX Exporter exports each selected Terrain as its own FBX, `<Terrain name>.fbx` in the output folder (overwritten each time), as a reference mesh for artists.
+- **Density**: every heightmap sample, or every 2nd, 4th or 8th. The window shows the vertex and triangle count of each selected terrain before holes are cut.
+- **Pivot**: the terrain's corner, the world origin (vertices in world space), or the terrain's centre at its base height.
+- Terrain holes are cut out of the mesh, normals come from the full-resolution terrain and UVs run 0-1 across it.
+- Needs the **FBX Exporter** package (`com.unity.formats.fbx`). Without it the tool isn't compiled and the menu item doesn't appear.
+
 ## Surround with Volume
 Wraps the selected objects with a lighting volume sized to their bounds (mesh renderers, skinned meshes and terrains, including children). Select objects, then GameObject > Light (also in the Hierarchy right-click menu):
 - **Surround with Reflection Probe** and **Surround with Probe Volume** (an Adaptive Probe Volume in Local mode), 2 units larger on every side.
@@ -792,6 +800,7 @@ Every tool's namespace and assembly start with `UnityTools.`. The runtime assemb
 | Projection Scatter, Physics Scatter | `UnityTools.Scatter` |
 | Mesh Importer, Material Creator, Vertex Painter, Gradient Editor | `UnityTools.Art` |
 | Noise Graph (editor only) | `UnityTools.NoiseTextures` |
+| Terrain FBX Exporter (editor only, needs the FBX Exporter package) | `UnityTools.TerrainExporter.Editor` |
 | Lighting tools | `UnityTools.Lighting` |
 | Inspector Attributes | `UnityTools.Attributes` |
 | Snap to Floor, Transform Search | `UnityTools.EditorTools` |

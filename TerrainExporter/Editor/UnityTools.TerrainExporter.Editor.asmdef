@@ -1,0 +1,26 @@
+{
+    "name": "UnityTools.TerrainExporter.Editor",
+    "rootNamespace": "UnityTools.TerrainExporter.Editor",
+    "references": [
+        "Unity.Formats.Fbx.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "UNITYTOOLS_FBX_EXPORTER"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.formats.fbx",
+            "expression": "",
+            "define": "UNITYTOOLS_FBX_EXPORTER"
+        }
+    ],
+    "noEngineReferences": false
+}
